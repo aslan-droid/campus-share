@@ -9,19 +9,21 @@
 <body class="min-h-screen bg-gradient-to-br from-indigo-50 to-blue-100 flex items-center justify-center p-4">
   <main class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
     <header class="text-center mb-6">
-      <h1 class="text-3xl font-bold text-indigo-600">CampusShare</h1>
+      <h1 class="text-3xl font-bold text-indigo-600 flex items-center justify-center gap-2">
+        <span>🎓</span> CampusShare
+      </h1>
       <p class="text-gray-500 text-sm mt-1">Üniversite öğrencileri için ikinci el pazarı</p>
     </header>
 
     <!-- Sekmeler -->
-    <div class="flex mb-6 bg-gray-100 rounded-lg p-1" role="tablist">
+    <div id="tab-container" class="flex mb-6 bg-gray-100 rounded-lg p-1" role="tablist">
       <button id="tab-login" type="button" class="flex-1 py-2 rounded-md text-sm font-medium bg-white shadow text-indigo-600">Giriş Yap</button>
       <button id="tab-register" type="button" class="flex-1 py-2 rounded-md text-sm font-medium text-gray-500">Kayıt Ol</button>
     </div>
 
     <div id="message" class="hidden mb-4 p-3 rounded-lg text-sm" role="alert"></div>
 
-    <!-- Giriş formu -->
+    <!-- 1. Giriş formu -->
     <form id="login-form" class="space-y-4" novalidate>
       <div>
         <label for="login-email" class="block text-sm font-medium text-gray-700 mb-1">Üniversite E-postası</label>
@@ -29,14 +31,19 @@
                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
       </div>
       <div>
-        <label for="login-password" class="block text-sm font-medium text-gray-700 mb-1">Şifre</label>
+        <div class="flex items-center justify-between mb-1">
+          <label for="login-password" class="block text-sm font-medium text-gray-700">Şifre</label>
+          <button id="btn-show-forgot" type="button" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium hover:underline">
+            Şifremi Unuttum?
+          </button>
+        </div>
         <input id="login-password" type="password" placeholder="••••••••" required
                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
       </div>
-      <button type="submit" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition">Giriş Yap</button>
+      <button type="submit" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition shadow">Giriş Yap</button>
     </form>
 
-    <!-- Kayıt formu -->
+    <!-- 2. Kayıt formu -->
     <form id="register-form" class="space-y-4 hidden" novalidate>
       <div>
         <label for="reg-name" class="block text-sm font-medium text-gray-700 mb-1">Ad Soyad</label>
@@ -59,8 +66,59 @@
         <input id="reg-password2" type="password" placeholder="Şifreyi tekrar girin" required
                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
       </div>
-      <button type="submit" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition">Kayıt Ol</button>
+      <button type="submit" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition shadow">Kayıt Ol</button>
     </form>
+
+    <!-- 3. Şifremi Unuttum formu (Hafta 4) -->
+    <div id="forgot-container" class="hidden space-y-4">
+      <div class="border-b border-gray-100 pb-2">
+        <h2 class="text-base font-bold text-gray-800">🔑 Şifre Sıfırlama</h2>
+        <p class="text-xs text-gray-500 mt-0.5">Üniversite e-postanıza Mailpit üzerinden doğrulama kodu gönderilecektir.</p>
+      </div>
+
+      <!-- Adım 1: E-posta Gönder -->
+      <form id="forgot-step1-form" class="space-y-3">
+        <div>
+          <label for="forgot-email" class="block text-sm font-medium text-gray-700 mb-1">Kayıtlı .edu.tr E-postası</label>
+          <input id="forgot-email" type="email" placeholder="ad.soyad@universite.edu.tr" required
+                 class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm">
+        </div>
+        <button id="btn-send-code" type="submit" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-lg transition shadow">
+          Sıfırlama Kodu Gönder
+        </button>
+      </form>
+
+      <!-- Adım 2: Kod ve Yeni Şifre -->
+      <form id="forgot-step2-form" class="space-y-3 hidden">
+        <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-3 text-xs text-indigo-800">
+          📨 Kod gönderildi! Test e-postasını incelemek için <a href="http://localhost:8025" target="_blank" class="font-bold underline text-indigo-700">Mailpit (8025)</a> arayüzünü açabilirsiniz.
+        </div>
+        <div>
+          <label for="reset-code" class="block text-sm font-medium text-gray-700 mb-1">6 Haneli Doğrulama Kodu</label>
+          <input id="reset-code" type="text" placeholder="Örn: 123456" maxlength="6" required
+                 class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm tracking-widest text-center font-bold">
+        </div>
+        <div>
+          <label for="reset-new-password" class="block text-sm font-medium text-gray-700 mb-1">Yeni Şifre (En az 8 karakter)</label>
+          <input id="reset-new-password" type="password" placeholder="••••••••" required minlength="8"
+                 class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm">
+        </div>
+        <button id="btn-submit-reset" type="submit" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-lg transition shadow">
+          Şifremi Güncelle
+        </button>
+      </form>
+
+      <button id="btn-cancel-forgot" type="button" class="w-full text-center text-xs text-gray-500 hover:text-gray-800 font-medium py-1">
+        ← Giriş Ekranına Dön
+      </button>
+    </div>
+
+    <!-- Demo ve Sunum Bilgi Notu -->
+    <div class="mt-6 pt-4 border-t border-gray-100 text-center text-xs text-gray-500">
+      <p class="font-semibold text-gray-600 mb-1">💡 Hızlı Demo Girişi (Seed Data):</p>
+      <p>E-posta: <code class="bg-gray-100 text-indigo-600 px-1.5 py-0.5 rounded font-mono">alicaner@itu.edu.tr</code></p>
+      <p class="mt-0.5">Şifre: <code class="bg-gray-100 text-indigo-600 px-1.5 py-0.5 rounded font-mono">campus123</code></p>
+    </div>
   </main>
 
   <script>
@@ -68,21 +126,29 @@
     // Backend Node.js API (Port 5000)
     const API_BASE = 'http://localhost:5000/api/auth';
 
+    const tabContainer = document.getElementById('tab-container');
     const tabLogin = document.getElementById('tab-login');
     const tabRegister = document.getElementById('tab-register');
     const loginForm = document.getElementById('login-form');
     const registerForm = document.getElementById('register-form');
+    const forgotContainer = document.getElementById('forgot-container');
+    const forgotStep1Form = document.getElementById('forgot-step1-form');
+    const forgotStep2Form = document.getElementById('forgot-step2-form');
     const box = document.getElementById('message');
 
     function showMessage(text, ok) {
       box.textContent = text;
       box.className = 'mb-4 p-3 rounded-lg text-sm ' +
         (ok ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200');
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     function switchTab(login) {
       loginForm.classList.toggle('hidden', !login);
       registerForm.classList.toggle('hidden', login);
+      forgotContainer.classList.add('hidden');
+      tabContainer.classList.remove('hidden');
+
       const active = 'flex-1 py-2 rounded-md text-sm font-medium bg-white shadow text-indigo-600';
       const idle = 'flex-1 py-2 rounded-md text-sm font-medium text-gray-500';
       tabLogin.className = login ? active : idle;
@@ -92,6 +158,24 @@
 
     tabLogin.addEventListener('click', () => switchTab(true));
     tabRegister.addEventListener('click', () => switchTab(false));
+
+    // Şifremi Unuttum görünümüne geç
+    document.getElementById('btn-show-forgot').addEventListener('click', () => {
+      loginForm.classList.add('hidden');
+      registerForm.classList.add('hidden');
+      tabContainer.classList.add('hidden');
+      forgotContainer.classList.remove('hidden');
+      forgotStep1Form.classList.remove('hidden');
+      forgotStep2Form.classList.add('hidden');
+      box.className = 'hidden';
+      // Varsa login'deki e-postayı aktar
+      const curEmail = document.getElementById('login-email').value.trim();
+      if (curEmail) document.getElementById('forgot-email').value = curEmail;
+    });
+
+    document.getElementById('btn-cancel-forgot').addEventListener('click', () => {
+      switchTab(true);
+    });
 
     // Oturum kontrolü: Kullanıcı zaten giriş yapmış ve token geçerli ise ilanlar sayfasına yönlendir
     (async function checkExistingSession() {
@@ -105,13 +189,12 @@
           if (res.ok) {
             window.location.href = 'ilanlar.html';
           } else {
-            // Token süresi dolmuş veya geçersiz
             localStorage.removeItem('token');
             localStorage.removeItem('user');
             localStorage.removeItem('expires_at');
           }
         } catch (e) {
-          // Backend ulaşılamazsa sessizce kal
+          // Backend kapalıysa sessiz kal
         }
       }
     })();
@@ -141,7 +224,7 @@
           throw new Error(data.error || 'Giriş başarısız.');
         }
 
-        // Token ve kullanıcı bilgilerini tarayıcıya kaydet
+        // Token ve kullanıcı bilgilerini kaydet
         localStorage.setItem('token', data.token);
         localStorage.setItem('user', JSON.stringify(data.user));
         if (data.expires_at) {
@@ -200,6 +283,74 @@
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Kayıt Ol';
+      }
+    });
+
+    // Şifremi Unuttum Adım 1: Sıfırlama Kodu İste
+    forgotStep1Form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('forgot-email').value.trim();
+      if (!EDU_TR.test(email)) return showMessage('Lütfen geçerli bir .edu.tr adresi girin.', false);
+
+      const btn = document.getElementById('btn-send-code');
+      btn.disabled = true;
+      btn.textContent = 'Kod Gönderiliyor...';
+
+      try {
+        const res = await fetch(`${API_BASE}/forgot-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Kod gönderilemedi.');
+
+        showMessage(`✅ ${data.message}`, true);
+        forgotStep1Form.classList.add('hidden');
+        forgotStep2Form.classList.remove('hidden');
+      } catch (err) {
+        showMessage(`❌ ${err.message}`, false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sıfırlama Kodu Gönder';
+      }
+    });
+
+    // Şifremi Unuttum Adım 2: Kod ile Yeni Şifre Belirle
+    forgotStep2Form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('forgot-email').value.trim();
+      const code = document.getElementById('reset-code').value.trim();
+      const newPassword = document.getElementById('reset-new-password').value;
+
+      if (!code || code.length !== 6) return showMessage('Lütfen 6 haneli doğrulama kodunu girin.', false);
+      if (newPassword.length < 8) return showMessage('Yeni şifre en az 8 karakter olmalıdır.', false);
+
+      const btn = document.getElementById('btn-submit-reset');
+      btn.disabled = true;
+      btn.textContent = 'Şifre Güncelleniyor...';
+
+      try {
+        const res = await fetch(`${API_BASE}/reset-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, code, new_password: newPassword })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Şifre güncellenemedi.');
+
+        showMessage(`🎉 ${data.message}`, true);
+        forgotStep2Form.reset();
+        setTimeout(() => {
+          document.getElementById('login-email').value = email;
+          document.getElementById('login-password').value = '';
+          switchTab(true);
+        }, 1500);
+      } catch (err) {
+        showMessage(`❌ ${err.message}`, false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Şifremi Güncelle';
       }
     });
   </script>

@@ -96,3 +96,39 @@
 - Arda'nın `GET /api/listings/user/:userId` endpoint'i beklenirken `profil.html` geriye dönük uyumlu olacak şekilde hem yeni endpoint'i hem de fallback olarak `/api/listings` filtrelemesini destekleyecek şekilde kodlandı.
 
 ---
+
+## 📅 Hafta 4 — 2026-11-30 (Final ve Teslim)
+
+### ✅ Bu Hafta Yapılanlar
+- `db/init.sql` son gözden geçirme & Seed Data:
+  - Şifre sıfırlama talepleri için `password_resets` tablosu eklendi
+  - İndeksler ve kısıtlamalar kontrol edildi (`idx_password_resets_token`, `idx_password_resets_email`)
+  - Demo ve sunum için 4 gerçekçi öğrenci kullanıcısı (`alicaner@itu.edu.tr`, `zeynep.demir@boun.edu.tr`, `mehmet.kaya@metu.edu.tr`, `elif.sahin@hacettepe.edu.tr`) eklendi
+  - Tüm demo kullanıcıları için `campus123` şifresine ait bcrypt hash'i entegre edildi
+  - 4 farklı kategoride (Kitap, Elektronik, Kıyafet, Diğer) 6 adet örnek ilan ve test mesajları eklendi (`ON CONFLICT DO NOTHING` ile güvenli hale getirildi)
+- `backend/src/routes/auth.js` güncellemesi:
+  - `POST /api/auth/forgot-password`: Mailpit SMTP (`mailpit:1025`) entegrasyonu ile 6 haneli doğrulama kodu üreten ve e-posta gönderen endpoint yazıldı
+  - `POST /api/auth/reset-password`: Doğrulama kodunu ve süresini doğrulayıp şifreyi bcrypt ile güncelleyen, eski oturumları kapatan endpoint eklendi
+- `frontend/public/index.html` güncellemesi:
+  - Giriş formuna "Şifremi Unuttum?" bağlantısı eklendi
+  - İki adımlı doğrulama (kod isteme ve yeni şifre belirleme) arayüzü kuruldu
+  - Hızlı demo ve sunum girişi için seed data bilgi kartı eklendi
+- Güvenlik ve Kod Denetimi:
+  - SQL injection koruması: Tüm auth ve session sorguları parametreli (`$1`, `$2`) yapıldı
+  - Şifreleme güvenliği: `bcrypt` maliyet faktörü 10 rounds olarak doğrulandı
+  - Oturum güvenliği: `crypto.randomBytes(32)` ile üretilen yüksek entropili 24 saatlik token'lar ve süresi dolunca otomatik silme/çıkış mekanizması doğrulandı
+  - `.edu.tr` regex doğrulaması hem istemci hem de veritabanı kısıtlaması (`CHECK`) seviyesinde çift katmanlı olarak korundu
+
+### 🔄 Devam Eden Çalışmalar
+- Proje 4 haftalık geliştirme döngüsü başarıyla tamamlandı; sunum ve canlı demo aşamasına geçildi.
+
+### 🚧 Karşılaşılan Engeller
+- Yok
+
+### 🎯 Gelecek Hafta Hedefleri
+- Proje teslimi ve ekip sunumunun gerçekleştirilmesi.
+
+### 💬 Notlar
+- Arda'nın 4. hafta geliştirmeleri (sayfalama, rate limiting ve `docs/api.md`) ile tam uyumlu çalışmaktadır. Demo sırasında tüm servisler (frontend, backend, db, mailpit, adminer) docker bridge ağı üzerinden izole ve eksiksiz çalışmaktadır.
+
+---
