@@ -72,30 +72,43 @@
   - `GET /api/listings/user/:userId` endpoint'i eklendi. Çakışmayı önlemek amacıyla rota `:id` parametresinden önce konumlandırıldı.
 - **Cihazdan Görsel Yükleme (Base64):**
   - Express gövde limiti (`limit: '10mb'`) artırılarak kullanıcıların cihazlarından seçtiği base64 veri formatındaki görsellerin sorunsuz yüklenmesi sağlandı.
-  - `image_url` ve `image` alanları geriye dönük uyumlu olarak desteklendi.
-- **Hata Yönetimi & Güvenlik:**
-  - Tüm endpoint'lerde try/catch blokları, parametre validasyonları (e-posta formatı, zorunlu alanlar, sayısal ID kontrolleri) ve uygun HTTP durum kodları (200, 201, 400, 404, 500) uygulandı.
 
-### API Endpoint Özeti (Güncel)
+---
 
-| Metod | Endpoint | Açıklama |
-|-------|----------|----------|
-| `GET` | `/api/health` | Sağlık kontrolü |
-| `GET` | `/api/listings` | Tüm ilanları listele (opsiyonel `?category=` filtresi) |
-| `GET` | `/api/listings/user/:userId` | Kullanıcıya ait ilanları listele (Profil sayfası) |
-| `GET` | `/api/listings/:id` | Tek ilan detayı |
-| `POST` | `/api/listings` | Yeni ilan oluştur (URL veya Base64 görsel) |
-| `DELETE` | `/api/listings/:id` | İlan sil |
-| `POST` | `/api/messages` | İlana mesaj gönder & Mailpit e-posta tetikle |
-| `GET` | `/api/messages/:listingId` | İlana ait mesajları listele |
-| `POST` | `/api/auth/register` | Kayıt ol (Ali Caner) |
-| `POST` | `/api/auth/login` | Giriş yap (Ali Caner) |
-| `GET` | `/api/auth/me` | Giriş yapmış kullanıcı bilgisi (Ali Caner) |
-| `POST` | `/api/auth/logout` | Çıkış yap (Ali Caner) |
+## 📅 Hafta 4 — Canlıya Alma Hazırlığı, Güvenlik ve Dokümantasyon
 
-### Sonraki Hafta Planı (Hafta 4)
+### Yapılan İşler
 
-- API endpoint'lerinin dokümantasyonu (`docs/api.md`) hazırlanacak
-- İlan listelemede sayfalama (`?page=&limit=`) desteği eklenecek
-- API istekleri için rate limiting (aşırı istek koruması) uygulanacak
-- Sunum ve canlıya alma için tüm servisler uçtan uca test edilecek
+| Görev | Dosya | Durum |
+|-------|-------|-------|
+| İlan listelemede sayfalama (`?page=&limit=`) mekanizması | `backend/src/routes/listings.js` | ✅ Tamamlandı |
+| Response header'ları (`X-Total-Count`, `X-Page`, `X-Limit`, `X-Total-Pages`) | `backend/src/routes/listings.js` | ✅ Tamamlandı |
+| Aşırı istek koruması için Rate Limiting middleware'i geliştirildi | `backend/src/middleware/rateLimiter.js` | ✅ Tamamlandı |
+| Genel API ve Hassas Auth/Mesaj rotaları için iki kademeli sınır | `backend/src/server.js` | ✅ Tamamlandı |
+| Kapsamlı API Dokümantasyonu hazırlandı | `docs/api.md` | ✅ Tamamlandı |
+| Postman / Thunder Client test senaryoları ve cURL kılavuzu | `docs/api.md` & `backend/` | ✅ Tamamlandı |
+| Ters proxy uyumluluğu (`trust proxy`) ve 404/500 genel hata yakalayıcı | `backend/src/server.js` | ✅ Tamamlandı |
+
+### Teknik Notlar
+
+- **Sayfalama (Pagination) Mimarisi:**
+  - `GET /api/listings?page=1&limit=10&category=Kitap` şeklinde sayfa ve sayfa boyutu parametreleri eklendi.
+  - SQL düzeyinde `COUNT(*)` ile toplam kayıt sayısı dinamik hesaplanıp `LIMIT` ve `OFFSET` ile optimize edildi.
+  - Frontend ile tam geriye dönük uyum için varsayılan olarak dizi dönerken, sayfalama meta bilgileri HTTP başlıklarında (`X-Total-Count`, `X-Page`, `X-Limit`, `X-Total-Pages`) sunuldu.
+  - Detaylı nesne yapısı isteyen istemciler için `?paginate=true` parametresiyle `{ data, pagination }` formatı sağlandı.
+- **Rate Limiter (Aşırı İstek Koruması):**
+  - Kütüphane bağımlılığı olmaksızın çalışabilen dahili kayan pencere (sliding-window) algoritmasıyla hem `express-rate-limit` hem de fallback in-memory bellek koruması yazıldı.
+  - Genel API için 15 dakikada 200 istek, şifre denemesi (brute-force) veya mesaj spam'i içeren hassas rotalar için 15 dakikada 20 istek sınırı konuldu.
+  - Aşım durumunda `HTTP 429 Too Many Requests` ve `Retry-After` başlığı döndürülür.
+- **API Dokümantasyonu (`docs/api.md`):**
+  - Tüm servisleri (Health, Auth, Listings, Messages) kapsayan cURL ve JSON payload örnekleri, durum kodları ve parametre tabloları içeren standart bir dokümantasyon oluşturuldu.
+
+---
+
+## 🏆 CampusShare Backend Geliştirme Süreci Kapanış Özeti
+
+4 haftalık geliştirme maratonunda:
+1. **Mimari:** Docker bridge ağında çalışan, Nginx ve PostgreSQL ile entegre Express REST API tamamlandı.
+2. **Güvenlik:** `.edu.tr` e-posta doğrulaması, bcrypt hashleme, oturum token yönetimi ve rate limiting katmanları hayata geçirildi.
+3. **Özellikler:** İlan CRUD işlemleri, kategori filtreleri, sayfalama, Base64 görsel depolama, kullanıcı profil ilanları ve Mailpit SMTP mesaj bildirimleri eksiksiz teslim edildi.
+4. **Dokümantasyon:** Tüm API uç noktaları `docs/api.md` ve haftalık raporlar eksiksiz şekilde arşivlendi.
