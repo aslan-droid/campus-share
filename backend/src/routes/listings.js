@@ -4,32 +4,94 @@ const pool = require('../db');
 const router = express.Router();
 
 // ──────────────────────────────────────
-// GET /api/listings — Tüm ilanları getir
+// GET /api/listings — İlanları getir (Kategori filtresi ve Sayfalama - Hafta 4)
+// Parametreler: ?category=..., ?page=1, ?limit=10, ?paginate=true
 // ──────────────────────────────────────
 router.get('/', async (req, res) => {
   try {
-    const { category } = req.query;
+    const { category, paginate } = req.query;
+    let { page, limit } = req.query;
 
+    // Sayfalama parametreleri validasyonu
+    const isPaginationRequested = page !== undefined || limit !== undefined;
+    page = page !== undefined ? parseInt(page, 10) : 1;
+    limit = limit !== undefined ? parseInt(limit, 10) : 10;
+
+    if (isNaN(page) || page < 1) {
+      return res.status(400).json({ error: 'Geçersiz "page" parametresi. Sayfa numarası 1 veya daha büyük olmalıdır.' });
+    }
+
+    if (isNaN(limit) || limit < 1 || limit > 100) {
+      return res.status(400).json({ error: 'Geçersiz "limit" parametresi. Sayfa boyutu 1 ile 100 arasında olmalıdır.' });
+    }
+
+    // Filtreleme koşulları
+    let whereClause = '';
+    const filterParams = [];
+
+    if (category && category !== 'Tümü') {
+      whereClause = ' WHERE l.category = $1';
+      filterParams.push(category);
+    }
+
+    // Toplam kayıt sayısını hesapla
+    const countQuery = `
+      SELECT COUNT(*)::int AS total
+      FROM listings l
+      JOIN users u ON u.id = l.user_id
+      ${whereClause}
+    `;
+    const countResult = await pool.query(countQuery, filterParams);
+    const total = countResult.rows[0].total;
+    const totalPages = Math.ceil(total / limit) || 1;
+
+    // Sayfalanmış veya tam liste sorgusu
     let query = `
       SELECT l.*, u.full_name AS seller_name
       FROM listings l
       JOIN users u ON u.id = l.user_id
+      ${whereClause}
+      ORDER BY l.created_at DESC
     `;
-    const params = [];
 
-    // Kategori filtresi (opsiyonel)
-    if (category) {
-      query += ' WHERE l.category = $1';
-      params.push(category);
+    const queryParams = [...filterParams];
+
+    // Eğer sayfalama talep edilmişse veya ?paginate=true ise LIMIT ve OFFSET uygula
+    if (isPaginationRequested || paginate === 'true') {
+      const offset = (page - 1) * limit;
+      queryParams.push(limit);
+      queryParams.push(offset);
+      query += ` LIMIT $${queryParams.length - 1} OFFSET $${queryParams.length}`;
     }
 
-    query += ' ORDER BY l.created_at DESC';
+    const result = await pool.query(query, queryParams);
 
-    const result = await pool.query(query, params);
+    // Sayfalama meta verilerini HTTP Response Header'larına ekle
+    res.setHeader('X-Total-Count', total);
+    res.setHeader('X-Page', page);
+    res.setHeader('X-Limit', limit);
+    res.setHeader('X-Total-Pages', totalPages);
+    res.setHeader('Access-Control-Expose-Headers', 'X-Total-Count, X-Page, X-Limit, X-Total-Pages');
+
+    // Eğer istemci ?paginate=true formatı istediyse nesne döner, aksi halde geriye uyumlu dizi döner
+    if (paginate === 'true') {
+      return res.status(200).json({
+        data: result.rows,
+        pagination: {
+          total,
+          page,
+          limit,
+          totalPages,
+          hasNextPage: page < totalPages,
+          hasPrevPage: page > 1
+        }
+      });
+    }
+
     return res.status(200).json(result.rows);
   } catch (err) {
     console.error('İlanları getirme hatası:', err);
-    return res.status(500).json({ error: 'Sunucu hatası.' });
+    return res.status(500).json({ error: 'İlanlar getirilirken sunucu hatası oluştu.' });
   }
 });
 
@@ -86,7 +148,7 @@ router.get('/:id', async (req, res) => {
     return res.status(200).json(result.rows[0]);
   } catch (err) {
     console.error('İlan getirme hatası:', err);
-    return res.status(500).json({ error: 'Sunucu hatası.' });
+    return res.status(500).json({ error: 'İlan detayı alınırken sunucu hatası oluştu.' });
   }
 });
 
@@ -140,7 +202,7 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ error: 'Geçersiz kullanıcı ID.' });
     }
 
-    return res.status(500).json({ error: 'Sunucu hatası.' });
+    return res.status(500).json({ error: 'İlan kaydedilirken sunucu hatası oluştu.' });
   }
 });
 
@@ -165,12 +227,12 @@ router.delete('/:id', async (req, res) => {
     }
 
     return res.status(200).json({
-      message: 'İlan silindi.',
+      message: 'İlan başarıyla silindi.',
       deleted: result.rows[0]
     });
   } catch (err) {
     console.error('İlan silme hatası:', err);
-    return res.status(500).json({ error: 'Sunucu hatası.' });
+    return res.status(500).json({ error: 'İlan silinirken sunucu hatası oluştu.' });
   }
 });
 
