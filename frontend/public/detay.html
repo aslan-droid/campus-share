@@ -3,258 +3,147 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CampusShare — İlan Detay</title>
+  <title>CampusShare — İlan Detay & Yeni İlan</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-50 min-h-screen font-sans">
+<body class="bg-gray-50 min-h-screen font-sans flex flex-col text-gray-800">
 
-  <!-- NAV -->
-  <nav class="bg-indigo-700 text-white shadow-md">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
-      <a href="ilanlar.html" class="text-xl font-bold tracking-tight hover:opacity-80 transition">
-        🎓 CampusShare
+  <!-- ══════════════════════════════════════════
+       NAVBAR (Mobil uyumlu, ilanlar & profil ile tutarlı)
+  ═══════════════════════════════════════════ -->
+  <nav class="bg-indigo-700 text-white shadow-md sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="ilanlar.html" class="text-lg sm:text-xl font-bold tracking-tight hover:opacity-85 transition flex items-center gap-2">
+        <span>🎓</span>
+        <span>CampusShare</span>
       </a>
-      <div class="flex items-center gap-4 text-sm">
-        <span id="nav-kullanici" class="opacity-80 hidden"></span>
-        <a href="ilanlar.html" class="hover:underline opacity-90">İlanlar</a>
+      <div class="flex flex-wrap items-center gap-3 sm:gap-4 text-xs sm:text-sm">
+        <span id="nav-kullanici" class="hidden sm:inline-block opacity-85 bg-white/10 px-2.5 py-1 rounded-full text-xs"></span>
+        <a href="ilanlar.html" class="hover:underline opacity-95 transition">İlanlar</a>
+        <a href="detay.html#ilan-ekle" class="bg-white text-indigo-700 hover:bg-indigo-50 font-semibold px-3 py-1.5 rounded-lg transition shadow-sm">
+          + İlan Ekle
+        </a>
+        <a href="profil.html" class="hover:underline opacity-95 transition flex items-center gap-1">
+          <span>👤</span>
+          <span>Profilim</span>
+        </a>
         <button
           id="cikis-btn"
-          class="hover:underline opacity-90 bg-transparent border-none cursor-pointer text-white text-sm"
-        >Çıkış</button>
+          type="button"
+          class="text-indigo-200 hover:text-white hover:underline transition bg-transparent border-none cursor-pointer"
+        >
+          Çıkış Yap
+        </button>
       </div>
     </div>
   </nav>
 
-  <main class="max-w-5xl mx-auto px-4 py-10 space-y-12">
+  <main class="max-w-5xl mx-auto px-4 py-6 sm:py-10 space-y-8 sm:space-y-12 flex-1 w-full">
 
     <!-- ══════════════════════════════════════════
          BÖLÜM 1: İLAN DETAY KARTI
-         Hafta 3 ✅ — URL'deki ?id= okunarak
-         GET /api/listings/:id'den dinamik dolur.
+         URL'de ?id= varsa GET /api/listings/:id ile dolar.
+         ?id= yoksa (ör. "+ İlan Ekle" ile gelindiyse) gizlenir.
     ═══════════════════════════════════════════ -->
-    <section id="ilan-detay">
+    <section id="ilan-detay" class="hidden">
 
       <!-- Yükleniyor spinner -->
-      <div id="detay-yukleniyor" class="flex justify-center items-center py-16">
+      <div id="detay-yukleniyor" class="flex flex-col sm:flex-row justify-center items-center py-16 gap-3">
         <svg class="animate-spin h-10 w-10 text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
         </svg>
-        <span class="ml-3 text-gray-500 text-sm">İlan yükleniyor...</span>
+        <span class="text-gray-500 text-sm font-medium">İlan detayları yükleniyor...</span>
       </div>
 
       <!-- Hata mesajı (ilan bulunamazsa) -->
-      <div id="detay-hata" class="hidden bg-red-50 border border-red-300 text-red-700 rounded-xl p-6 text-center">
-        <p class="text-lg font-semibold mb-2">😕 İlan Bulunamadı</p>
-        <p class="text-sm mb-4">Bu ilan mevcut değil veya kaldırılmış olabilir.</p>
-        <a href="ilanlar.html" class="inline-block bg-indigo-600 text-white px-5 py-2 rounded-lg text-sm hover:bg-indigo-700 transition">
-          ← İlanlara Dön
+      <div id="detay-hata" class="hidden bg-red-50 border border-red-200 text-red-700 rounded-2xl p-6 sm:p-8 text-center shadow-sm">
+        <p class="text-lg font-bold mb-2">😕 İlan Bulunamadı</p>
+        <p id="detay-hata-aciklama" class="text-sm mb-5 text-red-600">
+          Bu ilan mevcut değil veya kaldırılmış olabilir.
+        </p>
+        <a href="ilanlar.html" class="inline-block bg-indigo-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition shadow-sm">
+          ← İlan Vitrinine Dön
         </a>
       </div>
 
       <!-- İlan içeriği (API'den gelince görünür) -->
       <div id="detay-icerik" class="hidden">
-        <div class="flex items-center justify-between mb-6">
-          <h2 class="text-2xl font-bold text-gray-800">📦 İlan Detayı</h2>
-          <a href="ilanlar.html" class="text-sm text-indigo-600 hover:underline">← İlanlara Dön</a>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 sm:mb-6">
+          <h1 class="text-xl sm:text-2xl font-bold text-gray-800">📦 İlan Detayı</h1>
+          <a href="ilanlar.html" class="text-sm font-medium text-indigo-600 hover:underline">← İlanlara Dön</a>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-md overflow-hidden flex flex-col md:flex-row">
+        <div class="bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden flex flex-col md:flex-row">
           <!-- Görsel -->
-          <div class="md:w-2/5 bg-gray-100 flex items-center justify-center min-h-56">
+          <div class="md:w-2/5 bg-gray-100 flex items-center justify-center min-h-56 sm:min-h-64">
             <img
               id="detay-gorsel"
-              src="https://placehold.co/480x320?text=Görsel+Yok"
+              src="https://placehold.co/480x320/e0e7ff/3730a3?text=G%C3%B6rsel+Yok"
               alt="İlan görseli"
-              class="object-cover w-full h-full max-h-80 md:max-h-full"
-              onerror="this.src='https://placehold.co/480x320?text=Görsel+Yok'"
+              class="object-cover w-full h-64 sm:h-72 md:h-full md:max-h-96"
+              onerror="this.onerror=null;this.src='https://placehold.co/480x320/e0e7ff/3730a3?text=G%C3%B6rsel+Yok';"
             />
           </div>
 
           <!-- Bilgiler -->
-          <div class="md:w-3/5 p-6 flex flex-col justify-between">
+          <div class="md:w-3/5 p-5 sm:p-6 flex flex-col justify-between min-w-0">
             <div class="space-y-3">
               <span
                 id="detay-kategori"
                 class="inline-block bg-indigo-100 text-indigo-700 text-xs font-semibold px-3 py-1 rounded-full"
               ></span>
-              <h3 id="detay-baslik" class="text-2xl font-bold text-gray-900"></h3>
-              <p id="detay-aciklama" class="text-gray-600 text-sm leading-relaxed"></p>
+              <h2 id="detay-baslik" class="text-xl sm:text-2xl font-bold text-gray-900 break-words"></h2>
+              <p id="detay-aciklama" class="text-gray-600 text-sm leading-relaxed break-words whitespace-pre-line"></p>
             </div>
-            <div class="mt-6 flex items-center justify-between border-t pt-4">
-              <div>
-                <p class="text-sm text-gray-500">Satıcı</p>
-                <p id="detay-satici" class="font-semibold text-gray-800"></p>
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-gray-100 pt-4">
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm text-gray-500">Satıcı</p>
+                <p id="detay-satici" class="font-semibold text-gray-800 truncate"></p>
               </div>
               <div class="text-right">
-                <p class="text-sm text-gray-500">Fiyat</p>
-                <p id="detay-fiyat" class="text-2xl font-extrabold text-indigo-600"></p>
+                <p class="text-xs sm:text-sm text-gray-500">Fiyat</p>
+                <p id="detay-fiyat" class="text-xl sm:text-2xl font-extrabold text-indigo-600"></p>
               </div>
             </div>
-            <p id="detay-tarih" class="text-xs text-gray-400 mt-2"></p>
+            <p id="detay-tarih" class="text-xs text-gray-400 mt-3"></p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ══════════════════════════════════════════
-         BÖLÜM 2: İLAN EKLEME FORMU
-         POST /api/listings — Hafta 2 ✅
+         BÖLÜM 2: SATICIYA MESAJ KUTUSU
+         POST /api/messages — Hafta 3 & 4 ✅
+         Yalnızca geçerli bir ilan yüklendiğinde görünür.
     ═══════════════════════════════════════════ -->
-    <section id="ilan-ekle">
-      <h2 class="text-2xl font-bold text-gray-800 mb-6">➕ Yeni İlan Ekle</h2>
-
-      <div id="toast-ilan" class="hidden mb-4 px-4 py-3 rounded-lg text-sm font-medium" role="alert"></div>
-
-      <form id="ilan-form" class="bg-white rounded-2xl shadow-md p-6 space-y-5" novalidate>
-
-        <!-- Başlık -->
-        <div>
-          <label for="baslik" class="block text-sm font-semibold text-gray-700 mb-1">
-            Başlık <span class="text-red-500">*</span>
-          </label>
-          <input
-            type="text" id="baslik" name="baslik"
-            placeholder="Örn: MacBook Pro 2021 M1"
-            class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition"
-          />
-          <p class="text-xs text-red-500 mt-1 hidden" id="baslik-hata">Bu alan zorunludur.</p>
-        </div>
-
-        <!-- Açıklama -->
-        <div>
-          <label for="aciklama" class="block text-sm font-semibold text-gray-700 mb-1">
-            Açıklama <span class="text-red-500">*</span>
-          </label>
-          <textarea
-            id="aciklama" name="aciklama" rows="4"
-            placeholder="İlanınızla ilgili detayları buraya yazın..."
-            class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition resize-none"
-          ></textarea>
-          <p class="text-xs text-red-500 mt-1 hidden" id="aciklama-hata">Bu alan zorunludur.</p>
-        </div>
-
-        <!-- Fiyat & Kategori -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label for="fiyat" class="block text-sm font-semibold text-gray-700 mb-1">
-              Fiyat (₺) <span class="text-red-500">*</span>
-            </label>
-            <input
-              type="number" id="fiyat" name="fiyat" min="0" step="0.01" placeholder="0.00"
-              class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition"
-            />
-            <p class="text-xs text-red-500 mt-1 hidden" id="fiyat-hata">Geçerli bir fiyat girin (0 veya pozitif sayı).</p>
-          </div>
-
-          <div>
-            <label for="kategori" class="block text-sm font-semibold text-gray-700 mb-1">
-              Kategori <span class="text-red-500">*</span>
-            </label>
-            <select
-              id="kategori" name="kategori"
-              class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400 transition"
-            >
-              <option value="">— Seçiniz —</option>
-              <option value="Elektronik">Elektronik</option>
-              <option value="Kitap">Kitap</option>
-              <option value="Kıyafet">Kıyafet</option>
-              <option value="Diğer">Diğer</option>
-            </select>
-            <p class="text-xs text-red-500 mt-1 hidden" id="kategori-hata">Kategori seçmelisiniz.</p>
-          </div>
-        </div>
-
-        <!-- Görsel Yükleme (Cihazdan Dosya Seç veya URL) -->
-        <div class="space-y-3">
-          <label class="block text-sm font-semibold text-gray-700">
-            İlan Görseli <span class="text-gray-400 font-normal">(isteğe bağlı)</span>
-          </label>
-
-          <!-- Dosya Seçme / Yükleme Alanı (Drag & Drop) -->
-          <div
-            id="dropzone-area"
-            class="border-2 border-dashed border-gray-300 hover:border-indigo-500 rounded-xl p-5 text-center cursor-pointer transition bg-gray-50/50 hover:bg-indigo-50/30 flex flex-col items-center justify-center space-y-2"
-          >
-            <input type="file" id="gorsel-dosya" accept="image/png, image/jpeg, image/jpg, image/webp" class="hidden" />
-            <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center text-xl shadow-sm">
-              📁
-            </div>
-            <p class="text-sm font-medium text-gray-700">
-              <span class="text-indigo-600 hover:underline font-semibold">Cihazınızdan fotoğraf seçin</span> veya buraya sürükleyin
-            </p>
-            <p class="text-xs text-gray-400">PNG, JPG, WEBP (Maksimum 5MB)</p>
-          </div>
-
-          <!-- Yüklenen Görsel Önizleme Kutusu -->
-          <div id="gorsel-onizleme-kapsayici" class="hidden flex items-center justify-between p-3 bg-indigo-50/60 border border-indigo-200 rounded-xl">
-            <div class="flex items-center gap-3">
-              <img id="onizleme-resim" src="" alt="Önizleme" class="w-14 h-14 object-cover rounded-lg shadow-sm border border-white" />
-              <div>
-                <p id="onizleme-isim" class="text-xs font-semibold text-gray-800 line-clamp-1">fotoğraf.jpg</p>
-                <p id="onizleme-boyut" class="text-xs text-gray-500">250 KB</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              id="gorsel-kaldir-btn"
-              class="text-xs text-red-600 hover:text-red-800 bg-white hover:bg-red-50 border border-red-200 px-3 py-1.5 rounded-lg transition font-medium"
-            >
-              Kaldır ✕
-            </button>
-          </div>
-
-          <!-- Alternatif: Web Görsel Bağlantısı (URL) -->
-          <div class="pt-1">
-            <button
-              type="button"
-              id="toggle-url-btn"
-              class="text-xs text-indigo-600 hover:text-indigo-800 font-medium inline-flex items-center gap-1"
-            >
-              🔗 Veya internetten resim bağlantısı (URL) girmek için tıklayın
-            </button>
-            <div id="url-input-alani" class="hidden mt-2">
-              <input
-                type="url" id="gorsel-url" name="gorsel_url"
-                placeholder="https://örnek.com/resim.jpg"
-                class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div class="flex justify-end">
-          <button
-            type="submit" id="ilan-submit-btn"
-            class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-semibold px-8 py-2.5 rounded-lg text-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            İlanı Yayınla
-          </button>
-        </div>
-
-      </form>
-    </section>
-
-    <!-- ══════════════════════════════════════════
-         BÖLÜM 3: SATICIYA MESAJ KUTUSU
-         POST /api/messages — Hafta 3 ✅
-         listing_id URL'den okunur.
-         Giriş yapılmamışsa uyarı gösterilir.
-    ═══════════════════════════════════════════ -->
-    <section id="mesaj-bolum">
+    <section id="mesaj-bolum" class="hidden">
       <!-- Giriş yapılmamış uyarısı -->
-      <div id="mesaj-giris-uyari" class="hidden bg-yellow-50 border border-yellow-300 text-yellow-800 rounded-xl p-5 text-sm">
+      <div id="mesaj-giris-uyari" class="hidden bg-yellow-50 border border-yellow-300 text-yellow-800 rounded-2xl p-5 text-sm">
         ⚠️ Satıcıya mesaj gönderebilmek için
         <a href="index.html" class="font-semibold underline">giriş yapmanız</a> gerekmektedir.
       </div>
 
       <!-- Mesaj formu -->
       <div id="mesaj-form-wrapper">
-        <h2 class="text-2xl font-bold text-gray-800 mb-6">✉️ Satıcıya Mesaj Gönder</h2>
+        <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-4 sm:mb-6">✉️ Satıcıya Mesaj Gönder</h2>
 
-        <div id="toast-mesaj" class="hidden mb-4 px-4 py-3 rounded-lg text-sm font-medium" role="alert"></div>
+        <!-- Toast / Bildirim -->
+        <div id="toast-mesaj" class="hidden mb-4 px-4 py-3 rounded-xl text-sm font-medium" role="alert"></div>
 
-        <form id="mesaj-form" class="bg-white rounded-2xl shadow-md p-6 space-y-5" novalidate>
+        <!-- Mailpit Doğrulama Kutusu (mesaj başarıyla gidince görünür) -->
+        <div id="mesaj-basari-kutu" class="hidden mb-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-4 text-sm space-y-2">
+          <p class="font-semibold" id="mesaj-basari-metin">✅ Mesajınız satıcıya iletildi!</p>
+          <p id="mesaj-mailpit-bilgi" class="text-xs text-emerald-700 hidden">
+            📧 Satıcıya giden e-posta bildirimini
+            <a href="http://localhost:8025" target="_blank" rel="noopener noreferrer" class="font-bold underline hover:text-emerald-900">
+              Mailpit (localhost:8025)
+            </a>
+            üzerinden doğrulayabilirsiniz.
+          </p>
+        </div>
+
+        <form id="mesaj-form" class="bg-white rounded-2xl shadow-md border border-gray-100 p-4 sm:p-6 space-y-5" novalidate>
 
           <div>
             <label for="m-isim" class="block text-sm font-semibold text-gray-700 mb-1">
@@ -263,7 +152,7 @@
             <input
               type="text" id="m-isim" name="isim"
               placeholder="Adınız Soyadınız"
-              class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition"
             />
             <p class="text-xs text-red-500 mt-1 hidden" id="m-isim-hata">Bu alan zorunludur.</p>
           </div>
@@ -275,7 +164,7 @@
             <input
               type="email" id="m-eposta" name="eposta"
               placeholder="ornek@uni.edu.tr"
-              class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition"
             />
             <p class="text-xs text-red-500 mt-1 hidden" id="m-eposta-hata">Geçerli bir e-posta adresi girin.</p>
           </div>
@@ -285,9 +174,9 @@
               Mesajınız <span class="text-red-500">*</span>
             </label>
             <textarea
-              id="m-mesaj" name="mesaj" rows="5"
+              id="m-mesaj" name="mesaj" rows="4"
               placeholder="Satıcıya iletmek istediğiniz mesajı yazın..."
-              class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition resize-none"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition resize-none"
             ></textarea>
             <p class="text-xs text-red-500 mt-1 hidden" id="m-mesaj-hata">Bu alan zorunludur.</p>
           </div>
@@ -295,9 +184,188 @@
           <div class="flex justify-end">
             <button
               type="submit" id="mesaj-submit-btn"
-              class="bg-green-600 hover:bg-green-700 active:scale-95 text-white font-semibold px-8 py-2.5 rounded-lg text-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+              class="w-full sm:w-auto bg-green-600 hover:bg-green-700 active:scale-95 text-white font-semibold px-8 py-2.5 rounded-xl text-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed shadow-sm"
             >
               Mesaj Gönder
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         BÖLÜM 3: İLAN EKLEME FORMU
+         POST /api/listings — Hafta 2, 3 & 4 ✅
+    ═══════════════════════════════════════════ -->
+    <section id="ilan-ekle">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 sm:mb-6">
+        <h2 class="text-xl sm:text-2xl font-bold text-gray-800">➕ Yeni İlan Ekle</h2>
+        <a id="ilan-ekle-geri-link" href="ilanlar.html" class="hidden text-sm font-medium text-indigo-600 hover:underline">
+          ← İlan Vitrinine Dön
+        </a>
+      </div>
+
+      <!-- Giriş yapılmamışsa ilan ekleme uyarısı -->
+      <div id="ilan-giris-uyari" class="hidden bg-yellow-50 border border-yellow-300 text-yellow-800 rounded-2xl p-5 text-sm">
+        ⚠️ Yeni ilan ekleyebilmek için
+        <a href="index.html" class="font-semibold underline">giriş yapmanız</a> gerekmektedir.
+      </div>
+
+      <div id="ilan-form-wrapper">
+        <!-- Toast -->
+        <div id="toast-ilan" class="hidden mb-4 px-4 py-3 rounded-xl text-sm font-medium" role="alert"></div>
+
+        <!-- Kalıcı Başarı Aksiyon Kutusu (Demo akışı: ilan ekle -> detayı gör -> mesaj gönder) -->
+        <div id="ilan-basari-kutu" class="hidden mb-5 bg-green-50 border border-green-200 text-green-900 rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm">
+          <div class="flex items-start gap-2.5">
+            <span class="text-xl leading-none">🎉</span>
+            <div>
+              <p class="font-bold text-sm sm:text-base">İlanınız başarıyla yayınlandı!</p>
+              <p id="ilan-basari-ozet" class="text-xs sm:text-sm text-green-700 mt-0.5"></p>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2 sm:gap-3 pt-1">
+            <a
+              id="yeni-ilan-detay-link"
+              href="ilanlar.html"
+              class="inline-flex items-center justify-center bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition shadow-sm"
+            >
+              📦 Eklenen İlanın Detayını Gör →
+            </a>
+            <a
+              href="ilanlar.html"
+              class="inline-flex items-center justify-center bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition"
+            >
+              🏠 Tüm İlanlara Git
+            </a>
+          </div>
+        </div>
+
+        <form id="ilan-form" class="bg-white rounded-2xl shadow-md border border-gray-100 p-4 sm:p-6 space-y-5" novalidate>
+
+          <!-- Başlık -->
+          <div>
+            <label for="baslik" class="block text-sm font-semibold text-gray-700 mb-1">
+              Başlık <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text" id="baslik" name="baslik" maxlength="200"
+              placeholder="Örn: MacBook Pro 2021 M1"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition"
+            />
+            <p class="text-xs text-red-500 mt-1 hidden" id="baslik-hata">Başlık alanı zorunludur.</p>
+          </div>
+
+          <!-- Açıklama -->
+          <div>
+            <label for="aciklama" class="block text-sm font-semibold text-gray-700 mb-1">
+              Açıklama <span class="text-red-500">*</span>
+            </label>
+            <textarea
+              id="aciklama" name="aciklama" rows="4"
+              placeholder="İlanınızla ilgili detayları buraya yazın..."
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition resize-none"
+            ></textarea>
+            <p class="text-xs text-red-500 mt-1 hidden" id="aciklama-hata">Açıklama alanı zorunludur.</p>
+          </div>
+
+          <!-- Fiyat & Kategori -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="fiyat" class="block text-sm font-semibold text-gray-700 mb-1">
+                Fiyat (₺) <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="number" id="fiyat" name="fiyat" min="0" step="0.01" placeholder="0.00"
+                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition"
+              />
+              <p class="text-xs text-red-500 mt-1 hidden" id="fiyat-hata">Geçerli bir fiyat girin (0 veya pozitif sayı).</p>
+            </div>
+
+            <div>
+              <label for="kategori" class="block text-sm font-semibold text-gray-700 mb-1">
+                Kategori <span class="text-red-500">*</span>
+              </label>
+              <select
+                id="kategori" name="kategori"
+                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400 transition"
+              >
+                <option value="">— Seçiniz —</option>
+                <option value="Elektronik">Elektronik</option>
+                <option value="Kitap">Kitap</option>
+                <option value="Kıyafet">Kıyafet</option>
+                <option value="Diğer">Diğer</option>
+              </select>
+              <p class="text-xs text-red-500 mt-1 hidden" id="kategori-hata">Kategori seçmelisiniz.</p>
+            </div>
+          </div>
+
+          <!-- Görsel Yükleme (Cihazdan Dosya Seç veya URL) -->
+          <div class="space-y-3">
+            <label class="block text-sm font-semibold text-gray-700">
+              İlan Görseli <span class="text-gray-400 font-normal">(isteğe bağlı)</span>
+            </label>
+
+            <!-- Dosya Seçme / Yükleme Alanı (Drag & Drop) -->
+            <div
+              id="dropzone-area"
+              class="border-2 border-dashed border-gray-300 hover:border-indigo-500 rounded-xl p-4 sm:p-5 text-center cursor-pointer transition bg-gray-50/50 hover:bg-indigo-50/30 flex flex-col items-center justify-center space-y-2"
+            >
+              <input type="file" id="gorsel-dosya" accept="image/png, image/jpeg, image/jpg, image/webp" class="hidden" />
+              <div class="w-11 h-11 sm:w-12 sm:h-12 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center text-xl shadow-sm">
+                📁
+              </div>
+              <p class="text-xs sm:text-sm font-medium text-gray-700">
+                <span class="text-indigo-600 hover:underline font-semibold">Cihazınızdan fotoğraf seçin</span> veya buraya sürükleyin
+              </p>
+              <p class="text-xs text-gray-400">PNG, JPG, WEBP (Maksimum 5MB)</p>
+            </div>
+
+            <!-- Yüklenen Görsel Önizleme Kutusu -->
+            <div id="gorsel-onizleme-kapsayici" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-indigo-50/60 border border-indigo-200 rounded-xl">
+              <div class="flex items-center gap-3 min-w-0">
+                <img id="onizleme-resim" src="" alt="Önizleme" class="w-14 h-14 flex-shrink-0 object-cover rounded-lg shadow-sm border border-white" />
+                <div class="min-w-0">
+                  <p id="onizleme-isim" class="text-xs font-semibold text-gray-800 truncate">fotoğraf.jpg</p>
+                  <p id="onizleme-boyut" class="text-xs text-gray-500">250 KB</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                id="gorsel-kaldir-btn"
+                class="w-full sm:w-auto text-xs text-red-600 hover:text-red-800 bg-white hover:bg-red-50 border border-red-200 px-3 py-1.5 rounded-lg transition font-medium"
+              >
+                Kaldır ✕
+              </button>
+            </div>
+
+            <!-- Alternatif: Web Görsel Bağlantısı (URL) -->
+            <div class="pt-1">
+              <button
+                type="button"
+                id="toggle-url-btn"
+                class="text-xs text-indigo-600 hover:text-indigo-800 font-medium inline-flex items-center gap-1 text-left"
+              >
+                🔗 Veya internetten resim bağlantısı (URL) girmek için tıklayın
+              </button>
+              <div id="url-input-alani" class="hidden mt-2">
+                <input
+                  type="url" id="gorsel-url" name="gorsel_url"
+                  placeholder="https://örnek.com/resim.jpg"
+                  class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition"
+                />
+                <p class="text-xs text-red-500 mt-1 hidden" id="gorsel-url-hata">Geçerli bir HTTP/HTTPS görsel adresi girin.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button
+              type="submit" id="ilan-submit-btn"
+              class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-semibold px-8 py-2.5 rounded-xl text-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed shadow-sm"
+            >
+              İlanı Yayınla
             </button>
           </div>
 
@@ -308,60 +376,97 @@
   </main>
 
   <!-- Footer -->
-  <footer class="text-center text-xs text-gray-400 py-6 mt-10 border-t">
+  <footer class="text-center text-xs text-gray-400 py-6 mt-10 border-t bg-white">
     © 2026 CampusShare — Kampüs İçi İlan Platformu
   </footer>
 
   <script>
     /* ════════════════════════════════════════════
        AYARLAR
+       Nginx (:3000) üzerinden açılırsa /api proxy'sini,
+       diğer durumlarda doğrudan :5000 backend'i kullanır.
     ═══════════════════════════════════════════ */
-    const API_BASE = 'http://localhost:5000/api';
+    const API_BASE = window.location.port === '3000'
+      ? '/api'
+      : 'http://localhost:5000/api';
 
     /* ════════════════════════════════════════════
-       URL'DEN İLAN ID'Sİ OKU (Hafta 3 ✅)
-       Gamze'nin ilanlar.html'i detay.html?id=<id>
-       şeklinde yönlendiriyor.
+       URL'DEN İLAN ID'Sİ OKU
     ═══════════════════════════════════════════ */
     const urlParams = new URLSearchParams(window.location.search);
     const listingId = urlParams.get('id');
 
     /* ════════════════════════════════════════════
-       OTURUM KONTROLÜ
+       OTURUM KONTROLÜ (index.html & ilanlar.html uyumlu)
     ═══════════════════════════════════════════ */
-    const token    = localStorage.getItem('token');
-    const userJson = localStorage.getItem('user');
-    const user     = userJson ? JSON.parse(userJson) : null;
+    function temizleVeYonlendir() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      localStorage.removeItem('expires_at');
+      window.location.replace('index.html');
+    }
 
-    // Giriş yapılmamışsa ilan ekleme formunu ve mesaj formunu gizle
-    if (!token || !user) {
-      document.getElementById('ilan-ekle').classList.add('hidden');
+    const token     = localStorage.getItem('token');
+    const expiresAt = localStorage.getItem('expires_at');
+    const userJson  = localStorage.getItem('user');
+
+    let user = null;
+    if (userJson) {
+      try {
+        user = JSON.parse(userJson);
+      } catch (e) {
+        user = null;
+      }
+    }
+
+    // Süre dolmuşsa oturumu temizle
+    const oturumSuresiDolmus = expiresAt && new Date(expiresAt).getTime() <= Date.now();
+    const oturumGecerli = Boolean(token && user && user.id && !oturumSuresiDolmus);
+
+    if (oturumSuresiDolmus) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      localStorage.removeItem('expires_at');
+    }
+
+    if (!oturumGecerli) {
+      document.getElementById('ilan-form-wrapper').classList.add('hidden');
+      document.getElementById('ilan-giris-uyari').classList.remove('hidden');
       document.getElementById('mesaj-form-wrapper').classList.add('hidden');
       document.getElementById('mesaj-giris-uyari').classList.remove('hidden');
     } else {
-      // Nav'da kullanıcı adını göster
       const navKullanici = document.getElementById('nav-kullanici');
-      navKullanici.textContent = '👤 ' + user.full_name;
+      navKullanici.textContent = '👋 ' + user.full_name;
       navKullanici.classList.remove('hidden');
 
-      // Mesaj formuna kullanıcı bilgilerini otomatik doldur
       document.getElementById('m-isim').value   = user.full_name || '';
       document.getElementById('m-eposta').value = user.email     || '';
     }
 
-    // Çıkış butonu
-    document.getElementById('cikis-btn').addEventListener('click', () => {
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      window.location.href = 'index.html';
+    // Güvenli Çıkış Yap butonu
+    document.getElementById('cikis-btn').addEventListener('click', async () => {
+      const currentToken = localStorage.getItem('token');
+      if (currentToken) {
+        try {
+          await fetch(`${API_BASE}/auth/logout`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${currentToken}` }
+          });
+        } catch (e) {
+          // Ağ hatası olsa bile yerel oturumu temizle
+        }
+      }
+      temizleVeYonlendir();
     });
 
     /* ════════════════════════════════════════════
        YARDIMCI FONKSİYONLAR
     ═══════════════════════════════════════════ */
-    function setError(id, visible) {
+    function setError(id, visible, customMessage) {
       const el = document.getElementById(id);
-      if (el) el.classList.toggle('hidden', !visible);
+      if (!el) return;
+      if (customMessage) el.textContent = customMessage;
+      el.classList.toggle('hidden', !visible);
     }
 
     function setBorder(id, hasError) {
@@ -373,15 +478,17 @@
 
     function showToast(toastId, message, success = true) {
       const toast = document.getElementById(toastId);
+      if (!toast) return;
       toast.textContent = message;
       toast.className = [
-        'mb-4 px-4 py-3 rounded-lg text-sm font-medium',
+        'mb-4 px-4 py-3 rounded-xl text-sm font-medium',
         success
           ? 'bg-green-100 text-green-800 border border-green-300'
           : 'bg-red-100 text-red-800 border border-red-300'
       ].join(' ');
       toast.classList.remove('hidden');
-      setTimeout(() => toast.classList.add('hidden'), 5000);
+      toast.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      setTimeout(() => toast.classList.add('hidden'), 6000);
     }
 
     function setLoading(btnId, loading, defaultText) {
@@ -394,72 +501,123 @@
     function formatTarih(isoStr) {
       if (!isoStr) return '';
       const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return '';
       return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
     }
 
     function formatFiyat(fiyat) {
-      return '₺' + Number(fiyat).toLocaleString('tr-TR', { minimumFractionDigits: 0 });
+      const sayi = Number(fiyat);
+      if (isNaN(sayi)) return '₺0';
+      return '₺' + sayi.toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
     }
 
+    async function parseResponseSafe(res) {
+      const text = await res.text();
+      if (!text) return {};
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        return { error: text };
+      }
+    }
+
+    // Kullanıcı alanlara yazdıkça kırmızı hata durumunu temizle
+    [
+      ['baslik', 'baslik-hata'],
+      ['aciklama', 'aciklama-hata'],
+      ['fiyat', 'fiyat-hata'],
+      ['kategori', 'kategori-hata'],
+      ['gorsel-url', 'gorsel-url-hata'],
+      ['m-isim', 'm-isim-hata'],
+      ['m-eposta', 'm-eposta-hata'],
+      ['m-mesaj', 'm-mesaj-hata']
+    ].forEach(([inputId, errId]) => {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+      el.addEventListener(evt, () => {
+        setError(errId, false);
+        setBorder(inputId, false);
+      });
+    });
+
     /* ════════════════════════════════════════════
-       İLAN DETAYINI YÜKLE (Hafta 3 ✅)
-       GET /api/listings/:id
+       İLAN DETAYINI YÜKLE — GET /api/listings/:id
     ═══════════════════════════════════════════ */
     async function ilanDetayYukle() {
-      const spinner = document.getElementById('detay-yukleniyor');
-      const hata    = document.getElementById('detay-hata');
-      const icerik  = document.getElementById('detay-icerik');
+      const detayBolumu = document.getElementById('ilan-detay');
+      const mesajBolumu = document.getElementById('mesaj-bolum');
+      const geriLink    = document.getElementById('ilan-ekle-geri-link');
+      const spinner     = document.getElementById('detay-yukleniyor');
+      const hata        = document.getElementById('detay-hata');
+      const hataAciklama = document.getElementById('detay-hata-aciklama');
+      const icerik      = document.getElementById('detay-icerik');
 
-      // ID yoksa hata göster
+      // URL'de ?id= yoksa "Yeni İlan Ekle" modunda aç (hataya düşme)
       if (!listingId) {
+        detayBolumu.classList.add('hidden');
+        mesajBolumu.classList.add('hidden');
+        geriLink.classList.remove('hidden');
+        document.title = 'CampusShare — Yeni İlan Ekle';
+        return;
+      }
+
+      detayBolumu.classList.remove('hidden');
+
+      // Sayısal olmayan ID kontrolü
+      if (isNaN(Number(listingId)) || Number(listingId) <= 0) {
         spinner.classList.add('hidden');
+        hataAciklama.textContent = 'Geçersiz ilan numarası belirtildi.';
         hata.classList.remove('hidden');
+        mesajBolumu.classList.add('hidden');
         return;
       }
 
       try {
-        const res = await fetch(`${API_BASE}/listings/${listingId}`);
+        const res = await fetch(`${API_BASE}/listings/${encodeURIComponent(listingId)}`);
+
+        if (res.status === 429) {
+          throw new Error('Çok fazla istek gönderildi. Lütfen biraz bekleyip sayfayı yenileyin.');
+        }
 
         if (!res.ok) {
-          throw new Error('İlan bulunamadı.');
+          throw new Error('Bu ilan mevcut değil veya kaldırılmış olabilir.');
         }
 
         const ilan = await res.json();
 
-        // DOM'a yaz
-        document.getElementById('detay-kategori').textContent = ilan.category || '';
-        document.getElementById('detay-baslik').textContent   = ilan.title || '';
+        document.getElementById('detay-kategori').textContent = ilan.category || 'Diğer';
+        document.getElementById('detay-baslik').textContent   = ilan.title || 'İsimsiz İlan';
         document.getElementById('detay-aciklama').textContent = ilan.description || 'Açıklama girilmemiş.';
-        document.getElementById('detay-satici').textContent   = ilan.seller_name || 'Bilinmiyor';
+        document.getElementById('detay-satici').textContent   = ilan.seller_name || 'Kampüs Öğrencisi';
         document.getElementById('detay-fiyat').textContent    = formatFiyat(ilan.price);
         document.getElementById('detay-tarih').textContent    = 'Yayın tarihi: ' + formatTarih(ilan.created_at);
 
-        // Görsel
         const gorsel = document.getElementById('detay-gorsel');
-        if (ilan.image_url) {
+        if (ilan.image_url && ilan.image_url.trim() !== '') {
           gorsel.src = ilan.image_url;
-          gorsel.alt = ilan.title;
+          gorsel.alt = ilan.title || 'İlan görseli';
         }
 
-        // Sayfa başlığını güncelle
-        document.title = `CampusShare — ${ilan.title}`;
+        document.title = `CampusShare — ${ilan.title || 'İlan Detayı'}`;
 
-        // Spinner gizle, içeriği göster
         spinner.classList.add('hidden');
         icerik.classList.remove('hidden');
+        mesajBolumu.classList.remove('hidden');
 
       } catch (err) {
         spinner.classList.add('hidden');
+        hataAciklama.textContent = err.message || 'İlan yüklenirken bir hata oluştu.';
         hata.classList.remove('hidden');
+        mesajBolumu.classList.add('hidden');
         console.error('İlan yüklenemedi:', err);
       }
     }
 
-    // Sayfa açılınca ilan detayını yükle
     ilanDetayYukle();
 
     /* ════════════════════════════════════════════
-       GÖRSEL YÜKLEME VE ÖNİZLEME (Hafta 3 ✅)
+       GÖRSEL YÜKLEME VE ÖNİZLEME
     ═══════════════════════════════════════════ */
     let secilenGorselBase64 = null;
     const dropzoneArea      = document.getElementById('dropzone-area');
@@ -473,17 +631,22 @@
     const urlInputAlani     = document.getElementById('url-input-alani');
     const gorselUrlInput    = document.getElementById('gorsel-url');
 
-    // Tıklayarak dosya seçme
+    const IZINLI_GORSEL_TIPLERI = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
+
     dropzoneArea.addEventListener('click', () => {
       gorselDosyaInput.click();
     });
 
-    // Dosya seçildiğinde Base64'e dönüştür ve önizle
     gorselDosyaInput.addEventListener('change', function () {
       const file = this.files[0];
       if (!file) return;
 
-      // Maksimum 5MB boyutu kontrolü
+      if (!IZINLI_GORSEL_TIPLERI.includes(file.type)) {
+        showToast('toast-ilan', '❌ Yalnızca PNG, JPG veya WEBP formatında görsel yükleyebilirsiniz.', false);
+        this.value = '';
+        return;
+      }
+
       if (file.size > 5 * 1024 * 1024) {
         showToast('toast-ilan', '❌ Seçilen fotoğraf 5MB boyutundan küçük olmalıdır.', false);
         this.value = '';
@@ -500,13 +663,13 @@
         dropzoneArea.classList.add('hidden');
         onizlemeKapsayici.classList.remove('hidden');
 
-        // URL alanı doluysa temizle
         gorselUrlInput.value = '';
+        setError('gorsel-url-hata', false);
+        setBorder('gorsel-url', false);
       };
       reader.readAsDataURL(file);
     });
 
-    // Sürükle & Bırak (Drag and Drop) efektleri
     ['dragenter', 'dragover'].forEach(name => {
       dropzoneArea.addEventListener(name, (e) => {
         e.preventDefault();
@@ -524,40 +687,47 @@
     dropzoneArea.addEventListener('drop', (e) => {
       const dt = e.dataTransfer;
       const file = dt && dt.files[0];
-      if (file && file.type.startsWith('image/')) {
-        gorselDosyaInput.files = dt.files;
-        gorselDosyaInput.dispatchEvent(new Event('change'));
+      if (!file) return;
+      if (!IZINLI_GORSEL_TIPLERI.includes(file.type)) {
+        showToast('toast-ilan', '❌ Yalnızca PNG, JPG veya WEBP formatında görsel yükleyebilirsiniz.', false);
+        return;
       }
+      gorselDosyaInput.files = dt.files;
+      gorselDosyaInput.dispatchEvent(new Event('change'));
     });
 
-    // Fotoğrafı Kaldır butonu
-    gorselKaldirBtn.addEventListener('click', () => {
+    function sifirlaGorselOnizleme() {
       secilenGorselBase64 = null;
       gorselDosyaInput.value = '';
       onizlemeResim.src = '';
       onizlemeKapsayici.classList.add('hidden');
       dropzoneArea.classList.remove('hidden');
-    });
+    }
 
-    // URL giriş kutusunu aç/kapat
+    gorselKaldirBtn.addEventListener('click', sifirlaGorselOnizleme);
+
     toggleUrlBtn.addEventListener('click', () => {
       urlInputAlani.classList.toggle('hidden');
     });
 
     /* ════════════════════════════════════════════
-       İLAN EKLEME FORMU — POST /api/listings ✅
+       İLAN EKLEME FORMU — POST /api/listings
     ═══════════════════════════════════════════ */
     document.getElementById('ilan-form').addEventListener('submit', async function (e) {
       e.preventDefault();
+
+      if (!oturumGecerli) {
+        showToast('toast-ilan', '⚠️ İlan eklemek için önce giriş yapmalısınız.', false);
+        return;
+      }
 
       const baslik    = document.getElementById('baslik').value.trim();
       const aciklama  = document.getElementById('aciklama').value.trim();
       const fiyat     = document.getElementById('fiyat').value.trim();
       const kategori  = document.getElementById('kategori').value;
-      const gorselUrl = document.getElementById('gorsel-url').value.trim();
+      const gorselUrl = gorselUrlInput.value.trim();
 
-      // Cihazdan yüklenen Base64 görsel varsa öncelikli, yoksa URL, yoksa null
-      const sonGorsel = secilenGorselBase64 || gorselUrl || null;
+      document.getElementById('ilan-basari-kutu').classList.add('hidden');
 
       let gecerli = true;
 
@@ -572,7 +742,7 @@
       if (aciklamaHata) gecerli = false;
 
       const fiyatSayi = Number(fiyat);
-      const fiyatHata = fiyat === '' || isNaN(fiyatSayi) || fiyatSayi < 0;
+      const fiyatHata = fiyat === '' || isNaN(fiyatSayi) || !isFinite(fiyatSayi) || fiyatSayi < 0;
       setError('fiyat-hata', fiyatHata);
       setBorder('fiyat', fiyatHata);
       if (fiyatHata) gecerli = false;
@@ -582,11 +752,25 @@
       setBorder('kategori', kategoriHata);
       if (kategoriHata) gecerli = false;
 
+      let urlHata = false;
+      if (gorselUrl !== '') {
+        try {
+          const parsed = new URL(gorselUrl);
+          urlHata = parsed.protocol !== 'http:' && parsed.protocol !== 'https:';
+        } catch (_) {
+          urlHata = true;
+        }
+      }
+      setError('gorsel-url-hata', urlHata);
+      setBorder('gorsel-url', urlHata);
+      if (urlHata) gecerli = false;
+
       if (!gecerli) {
-        showToast('toast-ilan', '⚠️ Lütfen zorunlu alanları doğru doldurun.', false);
+        showToast('toast-ilan', '⚠️ Lütfen işaretli zorunlu alanları kontrol edin.', false);
         return;
       }
 
+      const sonGorsel = secilenGorselBase64 || gorselUrl || null;
       setLoading('ilan-submit-btn', true, 'İlanı Yayınla');
 
       try {
@@ -606,39 +790,72 @@
           })
         });
 
-        const data = await res.json();
+        if (res.status === 401) {
+          temizleVeYonlendir();
+          return;
+        }
+
+        if (res.status === 413) {
+          throw new Error('Yüklenen görsel boyutu sunucu limitini aşıyor (maksimum 5MB).');
+        }
+
+        if (res.status === 429) {
+          throw new Error('Çok fazla istek gönderildi. Lütfen biraz bekleyip tekrar deneyin.');
+        }
+
+        const data = await parseResponseSafe(res);
 
         if (!res.ok) {
-          throw new Error(data.error || 'İlan eklenemedi.');
+          throw new Error(data.error || `İlan eklenemedi (HTTP ${res.status}).`);
         }
 
         showToast('toast-ilan', '✅ İlanınız başarıyla yayınlandı!', true);
-        this.reset();
 
-        // Görsel önizlemesini sıfırla
-        secilenGorselBase64 = null;
-        gorselDosyaInput.value = '';
-        onizlemeResim.src = '';
-        onizlemeKapsayici.classList.add('hidden');
-        dropzoneArea.classList.remove('hidden');
+        // Kalıcı başarı kutusunu ve yeni ilanın detay linkini göster (Demo akışı)
+        const yeniId = data.listing && data.listing.id;
+        const basariKutu = document.getElementById('ilan-basari-kutu');
+        const basariOzet = document.getElementById('ilan-basari-ozet');
+        const detayLink  = document.getElementById('yeni-ilan-detay-link');
+
+        basariOzet.textContent = `"${baslik}" (${formatFiyat(fiyatSayi)} — ${kategori}) vitrine eklendi.`;
+        if (yeniId) {
+          detayLink.href = `detay.html?id=${encodeURIComponent(yeniId)}`;
+          detayLink.classList.remove('hidden');
+        } else {
+          detayLink.classList.add('hidden');
+        }
+        basariKutu.classList.remove('hidden');
+        basariKutu.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+        this.reset();
+        sifirlaGorselOnizleme();
 
       } catch (err) {
-        showToast('toast-ilan', `❌ ${err.message}`, false);
+        const mesaj = err.message === 'Failed to fetch'
+          ? 'Sunucuya bağlanılamadı. Backend servisinin çalıştığından emin olun.'
+          : err.message;
+        showToast('toast-ilan', `❌ ${mesaj}`, false);
       } finally {
         setLoading('ilan-submit-btn', false, 'İlanı Yayınla');
       }
     });
 
     /* ════════════════════════════════════════════
-       MESAJ FORMU — POST /api/messages (Hafta 3 ✅)
-       listing_id URL'den okunuyor.
+       MESAJ FORMU — POST /api/messages
     ═══════════════════════════════════════════ */
     document.getElementById('mesaj-form').addEventListener('submit', async function (e) {
       e.preventDefault();
 
+      if (!oturumGecerli) {
+        showToast('toast-mesaj', '⚠️ Mesaj göndermek için önce giriş yapmalısınız.', false);
+        return;
+      }
+
       const isim   = document.getElementById('m-isim').value.trim();
       const eposta = document.getElementById('m-eposta').value.trim();
       const mesaj  = document.getElementById('m-mesaj').value.trim();
+
+      document.getElementById('mesaj-basari-kutu').classList.add('hidden');
 
       let gecerli = true;
 
@@ -659,12 +876,11 @@
       if (mesajHata) gecerli = false;
 
       if (!gecerli) {
-        showToast('toast-mesaj', '⚠️ Lütfen tüm alanları eksiksiz doldurun.', false);
+        showToast('toast-mesaj', '⚠️ Lütfen tüm alanları eksiksiz ve doğru doldurun.', false);
         return;
       }
 
-      // listing_id zorunlu — yoksa uyar
-      if (!listingId) {
+      if (!listingId || isNaN(Number(listingId))) {
         showToast('toast-mesaj', '❌ Geçerli bir ilan seçilmemiş. Lütfen ilanlar sayfasından bir ilan seçin.', false);
         return;
       }
@@ -679,30 +895,58 @@
             'Authorization': `Bearer ${token}`
           },
           body: JSON.stringify({
-            listing_id  : Number(listingId),  // ← Hafta 3: URL'den okundu ✅
+            listing_id  : Number(listingId),
             sender_name : isim,
             sender_email: eposta,
             body        : mesaj
           })
         });
 
-        const data = await res.json();
-
-        if (!res.ok) {
-          throw new Error(data.error || 'Mesaj gönderilemedi.');
+        if (res.status === 401) {
+          temizleVeYonlendir();
+          return;
         }
 
-        // Başarı: e-posta gönderilip gönderilmediğini de bildir
-        const emailBilgi = data.email_sent
-          ? ' Satıcıya e-posta bildirimi gönderildi.'
-          : '';
-        showToast('toast-mesaj', `✅ Mesajınız iletildi!${emailBilgi}`, true);
+        if (res.status === 429) {
+          throw new Error('Çok fazla mesaj denemesi yaptınız. Lütfen biraz bekleyip tekrar deneyin.');
+        }
 
-        // Sadece mesaj alanını temizle (isim ve e-posta kalsın)
+        const data = await parseResponseSafe(res);
+
+        if (!res.ok) {
+          throw new Error(data.error || `Mesaj gönderilemedi (HTTP ${res.status}).`);
+        }
+
+        const basariKutu   = document.getElementById('mesaj-basari-kutu');
+        const basariMetin  = document.getElementById('mesaj-basari-metin');
+        const mailpitBilgi = document.getElementById('mesaj-mailpit-bilgi');
+
+        if (data.email_sent) {
+          basariMetin.textContent = '✅ Mesajınız kaydedildi ve satıcıya e-posta bildirimi gönderildi!';
+          mailpitBilgi.classList.remove('hidden');
+          showToast('toast-mesaj', '✅ Mesajınız iletildi ve e-posta gönderildi!', true);
+        } else {
+          basariMetin.textContent = '✅ Mesajınız sisteme kaydedildi.';
+          mailpitBilgi.classList.add('hidden');
+          showToast(
+            'toast-mesaj',
+            data.email_warning
+              ? `⚠️ ${data.email_warning}`
+              : '✅ Mesajınız sisteme kaydedildi.',
+            true
+          );
+        }
+
+        basariKutu.classList.remove('hidden');
+        basariKutu.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
         document.getElementById('m-mesaj').value = '';
 
       } catch (err) {
-        showToast('toast-mesaj', `❌ ${err.message}`, false);
+        const hataMesaji = err.message === 'Failed to fetch'
+          ? 'Sunucuya bağlanılamadı. Backend servisinin çalıştığından emin olun.'
+          : err.message;
+        showToast('toast-mesaj', `❌ ${hataMesaji}`, false);
       } finally {
         setLoading('mesaj-submit-btn', false, 'Mesaj Gönder');
       }
