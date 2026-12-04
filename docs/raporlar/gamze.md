@@ -81,3 +81,31 @@
 - Yalnızca sorumluluk alanındaki `frontend/public/ilanlar.html` ve `docs/raporlar/gamze.md` dosyaları düzenlendi; diğer ekip üyelerinin dosyalarına dokunulmadı.
 
 ---
+
+## 📅 Hafta 4: 2026-12-04 (Final & Sunum Hazırlığı)
+
+### ✅ Bu Hafta Yapılanlar
+- **Mobil Uyumluluk & Son Tasarım Cilalaması (`frontend/public/ilanlar.html`):**
+  - Navbar (`flex-wrap`, `whitespace-nowrap`), hero alanı, arama/filtre kartı, ilan kartları (`break-words`, `line-clamp-2`, `truncate`, `loading="lazy"`) ve sayfalama çubuğu küçük ekranlarda taşma yapmayacak şekilde optimize edildi.
+  - Nginx ters proxy (`:3000` → `/api`) ve doğrudan backend (`:5000`) çalışma modlarıyla tam uyumlu `API_BASE` yapısı eklendi; rate limiting (`HTTP 429`) için kullanıcı dostu hata mesajı tanımlandı.
+- **URL Query Parametre ile Kategori Filtreleme (`?kategori=Kitap`):**
+  - Sayfa yüklendiğinde URL'deki `?kategori=` (ve geriye uyumlu `?category=`) ile `?page=` / `?limit=` parametreleri okunup Türkçe karakter ve büyük/küçük harf duyarsız şekilde normalize edilerek backend API'ye (`?category=...`) iletiliyor.
+  - Kategori değiştirildiğinde ve sayfa gezintisinde tarayıcı URL'si `history.pushState` ile güncelleniyor, `popstate` dinleyicisi ile tarayıcı geri/ileri tuşları tam destekleniyor.
+- **Sayfalama (Pagination) Arayüzü:**
+  - Backend'in `GET /api/listings?paginate=true&page=&limit=` yapısına bağlanan **← Önceki** / **Sonraki →** butonları, sayfa numarası göstergeleri, kayıt aralığı bilgisi ve sayfa başı ilan adedi seçici (`3 / 6 / 9 / 12`) eklendi.
+- **Sunum & Seed Data Doğrulaması:**
+  - `db/init.sql` içerisindeki 6 örnek ilan verisinin (uzun kitap/elektronik başlıkları, `NUMERIC(10,2)` fiyatları, satıcı adları ve Unsplash görselleri) kart tasarımında dengeli ve taşmasız görünmesi doğrulandı; görsel yüklenememe durumları için kategori bazlı yedek görsel (`onerror`) korundu.
+
+### 🔄 Devam Eden Çalışmalar
+- Yok — 4 haftalık İlan Vitrini geliştirme planındaki tüm görevler tamamlandı.
+
+### 🚧 Karşılaşılan Engeller
+- Yok (Hafta 4 görevleri eksiksiz tamamlandı).
+
+### 🎯 Proje Sunum Özeti
+- `frontend/public/ilanlar.html` sayfası oturum kontrolü, URL tabanlı kategori filtreleme (`?kategori=Kitap`), başlığa göre anlık arama, sunucu taraflı sayfalama (`Önceki / Sonraki`), mobil uyumluluk ve `detay.html?id=<id>` / `profil.html` entegrasyonlarıyla sunuma hazır hale getirildi.
+
+### 💬 Notlar
+- Yalnızca yetki alanındaki `frontend/public/ilanlar.html` ve `docs/raporlar/gamze.md` dosyaları güncellendi; diğer ekip üyelerinin dosyalarına dokunulmadı.
+
+---
