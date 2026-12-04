@@ -54,21 +54,45 @@
   - `listing_id` yoksa (doğrudan URL'den girilmişse) uyarı mesajı gösteriliyor
 
 - Giriş yapılmamışsa mesaj kutusu gizleniyor, uyarı gösteriliyor ✅
-
-### 🔄 Devam Eden Çalışmalar
-- Hafta 4: Mobil uyumluluk kontrolü, demo senaryosu testi
-
-### 🚧 Karşılaşılan Engeller
-- Yok
-
-### 🎯 Gelecek Hafta Hedefleri
-- Mobil uyumluluk son kontrol
-- Demo senaryosu: ilan ekle → detayı gör → mesaj gönder → Mailpit'te e-posta görün
-- Form geri bildirimlerini gözden geçir
+- Cihazdan fotoğraf yükleme (Drag & Drop + Base64 önizleme) desteği eklendi
 
 ### 💬 Notlar
 - Arda'nın `GET /api/listings/:id` endpoint'i `id, title, description, price, category, image_url, seller_name, seller_email, created_at` döndürüyor; tam uyumlu kullanıldı
 - Arda'nın `POST /api/messages` endpoint'i `email_sent` alanı döndürüyor; kullanıcıya e-posta bildirimi hakkında bilgi veriliyor
 - Yasak dosyalara (`ilanlar.html`, `index.html`, `backend/`, `db/`) dokunulmadı
+
+---
+
+## 📅 Hafta 4: 2026-12-01
+
+### ✅ Bu Hafta Yapılanlar
+- **`frontend/public/detay.html` son tasarım cilalaması ve mobil uyumluluk tamamlandı ✅**
+  - Navbar `ilanlar.html` ve `profil.html` ile uyumlu hale getirildi (`+ İlan Ekle`, `👤 Profilim`, `Çıkış Yap`), mobilde taşma yapmayacak şekilde `flex-wrap` düzeni uygulandı
+  - İlan detay kartı, form padding'leri, görsel önizleme kutusu ve gönder butonları mobil ekranlara uyarlandı (`w-full sm:w-auto`, `break-words`, `truncate`)
+  - URL'de `?id=` olmadığında (`detay.html#ilan-ekle` ile gelindiğinde) gereksiz "İlan Bulunamadı" hatası yerine temiz "Yeni İlan Ekle" görünümü açılması sağlandı
+
+- **Başarılı / hatalı durum geri bildirimleri gözden geçirildi ve güçlendirildi ✅**
+  - İlan eklendikten sonra hem toast hem de **"Eklenen İlanın Detayını Gör → (`detay.html?id=...`)"** aksiyon kutusu eklendi (demo akışı kolaylaştırıldı)
+  - Mesaj gönderildikten sonra `email_sent` durumuna göre **Mailpit (`http://localhost:8025`)** doğrulama bağlantısı ve `email_warning` desteği eklendi
+  - Görsel URL format kontrolü, alanlara yazıldıkça hata mesajının otomatik temizlenmesi, görsel boyut/tip kontrolü (PNG/JPG/WEBP, max 5MB) doğrulandı
+  - Güvenli JSON yanıt ayrıştırma ve `401` (süresi dolmuş oturum), `413` (büyük dosya), `429` (rate limit) ile ağ hataları için anlaşılır kullanıcı mesajları eklendi
+  - Nginx (`:3000/api`) ve doğrudan backend (`:5000/api`) ortamlarının ikisiyle de çalışacak dinamik `API_BASE` yapısı kuruldu
+
+### 🔄 Devam Eden Çalışmalar
+- Docker üzerinde uçtan uca demo senaryosu ve Mailpit e-posta doğrulaması
+
+### 🚧 Karşılaşılan Engeller
+- Yok
+
+### 🎯 Sunum / Demo Akışı
+1. `index.html` üzerinden demo hesabı (`alicaner@itu.edu.tr` / `campus123`) ile giriş yap
+2. `+ İlan Ekle` (`detay.html#ilan-ekle`) ile yeni ilan oluştur
+3. Çıkan **"Eklenen İlanın Detayını Gör"** butonuna tıkla (`detay.html?id=<id>`)
+4. Sayfadaki **"Satıcıya Mesaj Gönder"** formuyla mesaj gönder
+5. `http://localhost:8025` (Mailpit) panelinden satıcıya giden e-postayı doğrula
+
+### 💬 Notlar
+- Yalnızca yetkili dosyalara (`frontend/public/detay.html`, `docs/raporlar/fatih.md`) dokunuldu
+- Nginx `client_max_body_size 10M` ve backend rate limiting (`429`) kurallarıyla tam uyumlu çalışıyor
 
 ---
