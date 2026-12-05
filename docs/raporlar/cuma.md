@@ -137,6 +137,33 @@
 
 ---
 
-## 📅 Hafta 4 — (Gelecek)
+## 📅 Hafta 4 — 5 Aralık 2026 (Final & Sunum Hazırlığı)
 
-*(Hafta 4 tamamlandığında burası güncellenecek.)*
+### ✅ Bu Hafta Yapılanlar
+
+- **Tüm Ekibin 4. Hafta PR'ları İncelendi ve `main` Dalına Birleştirildi:**
+  - **Arda (`feature/backend-hafta4`):** İlan sayfalama (`?page=&limit=&paginate=true`), iki kademeli Rate Limiting (`rateLimiter.js`) ve `docs/api.md` dokümantasyonu onaylanıp merge edildi.
+  - **Ali Caner (`feature/alicaner-hafta4`):** `db/init.sql` seed verileri (demo hesap + 6 vitrin ilanı) ve Mailpit üzerinden Şifremi Unuttum akışı onaylanıp merge edildi.
+  - **Fatih (`feature/fatih-hafta4-cilalama`):** `detay.html` mobil uyumluluk, cihazdan Base64 fotoğraf yükleme, gelişmiş hata/başarı geri bildirimleri ve Mailpit bağlantısı onaylanıp merge edildi.
+  - **Gamze (`feature/gamze-hafta4`):** `ilanlar.html` mobil uyumluluk, URL kategori query parametresi (`?kategori=Kitap`) ve sunucu taraflı sayfalama arayüzü onaylanıp merge edildi.
+- **DevOps & Altyapı Final Düzenlemeleri:**
+  - `docker-compose.yml` içindeki eski `version: '3.8'` uyarısı kaldırıldı; `docker compose config` uyarısız doğrulandı.
+  - `.env.example` tüm güncel PostgreSQL, Backend, Mailpit ve oturum değişkenlerini kapsayacak şekilde final sürüme güncellendi.
+  - `README.md` final sürümle güncellendi: tek komutla kurulum, temiz sıfırlama (`docker compose down -v && docker compose up -d --build`), demo hesabı (`alicaner@itu.edu.tr` / `campus123`), sunum demo akışı, Nginx ters proxy mimarisi ve güncel klasör yapısı eklendi.
+  - `frontend/public/index.html` ve `frontend/public/profil.html` sayfalarındaki `API_BASE` tanımları da `ilanlar.html` ve `detay.html` ile tutarlı olacak şekilde Nginx ters proxy (`:3000` → `/api`) ve yerel (`:5000`) uyumlu hale getirildi.
+- **Kod & Yapılandırma Doğrulaması:**
+  - Tüm backend JS dosyaları (`server.js`, `db.js`, `routes/*.js`, `middleware/*.js`) `node --check` ile doğrulandı.
+  - Tüm frontend sayfalarındaki (`index.html`, `ilanlar.html`, `detay.html`, `profil.html`) JavaScript blokları sözdizimi testinden geçti.
+
+### 🔄 Devam Eden Çalışmalar
+
+- Yok — 4 haftalık CampusShare geliştirme planı tüm ekip tarafından eksiksiz tamamlandı.
+
+### 🚧 Karşılaşılan Engeller
+
+- Final doğrulama sırasında Docker Desktop kapalı olduğu için canlı `docker compose down -v && docker compose up -d --build` adımı sunum/demo öncesinde Docker Desktop açılarak tek komutla çalıştırılacak.
+
+### 🏆 4 Haftalık Proje Kapanış Özeti
+
+- **Altyapı:** 5 konteynerlik (`frontend/nginx`, `backend`, `db`, `mailpit`, `adminer`) izole bridge ağı ve GitHub Actions CI pipeline tamamlandı.
+- **Özellikler:** `.edu.tr` kayıt/giriş, şifre sıfırlama, kategori/arama/sayfalamalı ilan vitrini, cihazdan fotoğraf yükleme, satıcıya mesajlaşma + Mailpit e-posta bildirimi ve kullanıcı profil/ilan yönetimi eksiksiz çalışır duruma getirildi.
