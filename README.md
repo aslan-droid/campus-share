@@ -1,84 +1,103 @@
 # 🎓 CampusShare
 
-Öğrencilerin kampüs içinde ders notu, etkinlik, kaynak ve ilan paylaşabildiği bir platform.
+Üniversite öğrencilerinin `.edu.tr` uzantılı kurumsal e-posta adresleriyle giriş yaparak kampüs içinde ikinci el eşya, ders kitabı ve elektronik ilanları paylaşabildiği, satıcılara mesaj gönderebildiği tam yığın (full-stack) web platformu.
 
 ---
 
-## 📋 Proje Özeti
+## 📋 Proje Özeti & Özellikler
 
-CampusShare, üniversite öğrencilerinin `.edu.tr` uzantılı kurumsal e-posta adresleriyle giriş yaparak kampüs içi ikinci el eşya ilanı, ders notu ve duyuru paylaşabildiği bir web platformudur.
-
-- **Frontend:** Nginx üzerinde servis edilen saf HTML + Tailwind CSS CDN
-- **Backend:** Node.js (Express) REST API
-- **Veritabanı:** PostgreSQL 15
-- **E-posta Testi:** Mailpit
-- **DB Yönetimi:** Adminer
+- **Kurumsal Kimlik Doğrulama:** Yalnızca `.edu.tr` uzantılı e-postalarla kayıt/giriş, `bcrypt` şifre hashleme, oturum token yönetimi ve Mailpit üzerinden **Şifremi Unuttum** akışı.
+- **İlan Vitrini (`ilanlar.html`):** Kategori filtreleme (`?kategori=Kitap`), başlığa göre anlık arama, sunucu taraflı sayfalama (`?page=&limit=`) ve mobil uyumlu kart tasarımı.
+- **İlan Detay, Ekleme & Mesajlaşma (`detay.html`):** Dinamik ilan detayları (`?id=`), cihazdan sürükle-bırak Base64 fotoğraf yükleme ve satıcıya mesaj gönderildiğinde Mailpit üzerinden e-posta bildirimi.
+- **Kullanıcı Profili (`profil.html`):** Doğrulanmış öğrenci kartı, kullanıcının kendi yayındaki ilanları ve onaylı ilan silme.
+- **Güvenlik & Altyapı:** İki kademeli Rate Limiting (`429`), Nginx ters proxy (`/api/*` → `backend:5000`), PostgreSQL 15 seed verileri ve GitHub Actions CI pipeline.
 
 ---
 
-## 🚀 Kurulum
+## 🚀 Kurulum (Tek Komutla Başlatma)
 
 ### Ön Koşullar
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) kurulu olmalı
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) kurulu ve çalışır durumda olmalı
 
-### Servisleri Başlat
+### Servisleri Sıfırdan Başlat
 
 ```bash
-# Repoyu klonla
-git clone <repo-url>
+# 1. Repoyu klonla
+git clone https://github.com/aslan-droid/campus-share.git
 cd campus-share
 
-# Tüm konteynerleri arka planda ayağa kaldır
-docker compose up -d
+# 2. (Opsiyonel) Ortam değişkenleri şablonunu incele
+cp .env.example .env
 
-# Logları izle
+# 3. Tüm konteynerleri build ederek arka planda ayağa kaldır
+docker compose up -d --build
+
+# 4. Logları izle
 docker compose logs -f
 ```
 
-### Servisleri Durdur
+### Temiz Yeniden Başlatma (Veritabanını Seed Verilerle Sıfırlama)
 
 ```bash
-docker compose down
+docker compose down -v && docker compose up -d --build
 ```
 
 ---
 
 ## 🌐 Servisler & Portlar
 
-| Servis       | URL                          | Açıklama                        |
-|--------------|------------------------------|---------------------------------|
-| **Frontend** | http://localhost:3000        | Nginx — Statik HTML arayüzü     |
-| **Backend**  | http://localhost:5000        | Node.js REST API                |
-| **Adminer**  | http://localhost:8080        | PostgreSQL yönetim arayüzü      |
-| **Mailpit**  | http://localhost:8025        | E-posta test paneli             |
-| **DB**       | localhost:5432               | PostgreSQL (campus_db)          |
+| Servis | URL | Açıklama |
+|---|---|---|
+| **Frontend + Nginx Proxy** | http://localhost:3000 | Statik HTML + `/api/*` ters proxy |
+| **Backend API** | http://localhost:5000 | Node.js / Express REST API ([API Dokümantasyonu](docs/api.md)) |
+| **Mailpit (E-posta)** | http://localhost:8025 | Satıcı mesajı ve şifre sıfırlama e-posta kutusu |
+| **Adminer (DB UI)** | http://localhost:8080 | PostgreSQL yönetim arayüzü (`Sunucu: db`, `Kullanıcı: postgres`, `Şifre: campus_pass`, `DB: campus_db`) |
+| **PostgreSQL** | `localhost:5432` | Veritabanı (`campus_db`) |
 
 ---
 
-## 🏗️ Bridge Network Mimarisi
+## 🎯 Sunum & Demo Akışı
 
-Tüm servisler `campus-network` adlı Docker bridge ağı üzerinden haberleşir. Konteynerler birbirine `localhost` yerine **servis ismiyle** ulaşır:
+Veritabanı ilk ayağa kalktığında `db/init.sql` içerisindeki hazır örnek kullanıcılar ve 6 adet vitrin ilanı otomatik yüklenir:
+
+- **Demo E-posta:** `alicaner@itu.edu.tr`
+- **Demo Şifre:** `campus123`
+
+1. **Giriş Yap:** `http://localhost:3000` adresinden demo hesabı ile giriş yap (veya yeni `.edu.tr` hesabı oluştur).
+2. **İlan Ekle:** Üst menüden **+ İlan Ekle**'ye tıkla, cihazından bir fotoğraf seç ve yeni ilan yayınla.
+3. **Vitrin & Arama:** `ilanlar.html` sayfasında kategori filtrelerini (`?kategori=Kitap`), canlı aramayı ve **Önceki / Sonraki** sayfalama butonlarını test et.
+4. **Detay & Mesaj:** Bir ilanın detayına gir (`detay.html?id=...`) ve satıcıya mesaj gönder.
+5. **E-posta Doğrulama:** `http://localhost:8025` (Mailpit) panelini açıp satıcıya düşen bildirim e-postasını incele.
+6. **Profil Yönetimi:** **👤 Profilim** (`profil.html`) sayfasından yayındaki ilanlarını gör ve dilediğini kaldır.
+
+---
+
+## 🏗️ Bridge Network & Nginx Ters Proxy Mimarisi
+
+Tüm servisler `campus-network` adlı Docker bridge ağı üzerinden haberleşir. Tarayıcı tüm istekleri tek kapıdan (`localhost:3000`) Nginx'e gönderir; Nginx `/api/*` isteklerini `backend:5000` servisine yönlendirir:
 
 ```
-┌─────────────────────────────────────────────────────┐
-│                  campus-network (bridge)             │
-│                                                     │
-│   ┌──────────┐     ┌──────────┐     ┌──────────┐   │
-│   │ frontend │────▶│ backend  │────▶│    db    │   │
-│   │  :3000   │     │  :5000   │     │  :5432   │   │
-│   └──────────┘     └──────────┘     └──────────┘   │
-│                         │                           │
-│               ┌─────────┴─────────┐                 │
-│               │                   │                 │
-│         ┌─────▼────┐        ┌─────▼────┐            │
-│         │ mailpit  │        │ adminer  │            │
-│         │  :8025   │        │  :8080   │            │
-│         └──────────┘        └──────────┘            │
-└─────────────────────────────────────────────────────┘
+Tarayıcı (http://localhost:3000)
+          │
+          ▼
+┌───────────────────────────────────────────────────────────┐
+│                   campus-network (bridge)                 │
+│                                                           │
+│   ┌──────────────┐   /api/*   ┌──────────┐   ┌────────┐   │
+│   │   frontend   │───────────▶│ backend  │──▶│   db   │   │
+│   │ Nginx :3000  │            │  :5000   │   │ :5432  │   │
+│   └──────────────┘            └────┬─────┘   └────▲───┘   │
+│                                    │              │       │
+│                           SMTP :1025              │       │
+│                                    ▼              │       │
+│                              ┌──────────┐   ┌─────┴────┐  │
+│                              │ mailpit  │   │ adminer  │  │
+│                              │  :8025   │   │  :8080   │  │
+│                              └──────────┘   └──────────┘  │
+└───────────────────────────────────────────────────────────┘
 ```
 
-> **Kural:** Konteyner içindeki kodda asla `localhost` kullanma.
-> Örnek: Backend'den DB'ye bağlanmak için `DB_HOST=db` kullanılır.
+> **Kural:** Konteyner içi iletişimde `localhost` yerine Docker servis adları (`db`, `backend`, `mailpit`) kullanılır.
 
 ---
 
@@ -86,22 +105,37 @@ Tüm servisler `campus-network` adlı Docker bridge ağı üzerinden haberleşir
 
 ```
 campus-share/
-├── docker-compose.yml
-├── README.md
-├── GOREVLER.md
+├── .github/workflows/ci.yml   # GitHub Actions CI pipeline
+├── docker-compose.yml         # 5 servislik Docker orkestrasyonu
+├── .env.example               # Ortam değişkenleri şablonu
+├── README.md                  # Proje kurulum ve mimari kılavuzu
+├── GOREVLER.md                # 4 haftalık görev dağılımı ve erişim kuralları
+├── nginx/
+│   └── nginx.conf             # Nginx ters proxy ve 10MB gövde limiti
 ├── backend/
+│   ├── Dockerfile
+│   ├── package.json
 │   └── src/
-│       └── server.js        # Node.js API giriş noktası
+│       ├── server.js          # Express sunucusu, CORS, Rate Limiter, rotalar
+│       ├── db.js              # PostgreSQL bağlantı havuzu
+│       ├── middleware/
+│       │   ├── auth.js        # Bearer token oturum doğrulama
+│       │   └── rateLimiter.js # İki kademeli aşırı istek koruması
+│       └── routes/
+│           ├── auth.js        # Kayıt, giriş, me, logout, şifre sıfırlama
+│           ├── listings.js    # İlan CRUD, sayfalama, kullanıcı ilanları
+│           └── messages.js    # Mesajlaşma ve Mailpit SMTP e-posta
 ├── frontend/
 │   └── public/
-│       ├── index.html       # .edu.tr giriş ekranı
-│       ├── ilanlar.html     # İlan vitrini
-│       ├── detay.html       # İlan detay & mesaj
-│       └── profil.html      # Kullanıcı profili & kendi ilanları
+│       ├── index.html         # .edu.tr giriş, kayıt ve şifre sıfırlama
+│       ├── ilanlar.html       # İlan vitrini, arama, filtre ve sayfalama
+│       ├── detay.html         # İlan detayı, fotoğraf yükleme ve mesaj kutusu
+│       └── profil.html        # Kullanıcı profili ve kendi ilanlarını yönetme
 ├── db/
-│   └── init.sql             # PostgreSQL başlangıç tabloları
+│   └── init.sql               # PostgreSQL şeması, indeksler ve seed verileri
 └── docs/
-    └── raporlar/
+    ├── api.md                 # Kapsamlı REST API dokümantasyonu
+    └── raporlar/              # Haftalık ekip raporları
         ├── cuma.md
         ├── arda.md
         ├── alicaner.md
@@ -111,21 +145,12 @@ campus-share/
 
 ---
 
-## 📐 Geliştirme Kuralları
-
-- HTML sayfalarında **yalnızca Tailwind CSS CDN** kullanılır; React veya başka framework kurulmaz.
-- Konteynerler arası iletişimde **docker bridge servis isimleri** kullanılır (`localhost` yasak).
-- Her geliştirici kendi **feature branch**'inde çalışır; `main`'e doğrudan commit atılmaz.
-- `.env` ve secret dosyaları asla repoya eklenmez.
-
----
-
 ## 👥 Ekip & Roller
 
-| İsim       | Rol              | Sorumluluk                        |
-|------------|------------------|-----------------------------------|
-| **Cuma**   | DevOps           | Docker, GitHub, ortam yönetimi    |
-| **Arda**   | Backend API      | Node.js, Express, REST endpoint   |
-| **Ali Caner** | DB & Auth     | PostgreSQL, giriş sayfası         |
-| **Gamze**  | İlan Vitrini     | ilanlar.html, filtreler           |
-| **Fatih**  | Detay & Mesaj    | detay.html, form, mesaj kutusu    |
+| İsim | Rol | Sorumluluk |
+|---|---|---|
+| **Cuma** | DevOps | Docker Compose, Nginx ters proxy, GitHub Actions CI, dokümantasyon |
+| **Arda** | Backend API | Node.js/Express REST API, sayfalama, Rate Limiting, Mailpit SMTP, `docs/api.md` |
+| **Ali Caner** | DB & Auth & Profil | PostgreSQL şeması/seed verileri, auth middleware, şifre sıfırlama, `index.html`, `profil.html` |
+| **Gamze** | İlan Vitrini | `ilanlar.html`, kategori filtreleme, anlık arama, sayfalama UI |
+| **Fatih** | Detay & Mesaj | `detay.html`, dinamik ilan detayı, cihazdan fotoğraf yükleme, mesaj formu |

@@ -123,8 +123,10 @@
 
   <script>
     const EDU_TR = /^[^\s@]+@[^\s@]+\.edu\.tr$/i;
-    // Backend Node.js API (Port 5000)
-    const API_BASE = 'http://localhost:5000/api/auth';
+    // Nginx ters proxy (:3000 -> /api) ve yerel backend (:5000) uyumlu API adresi
+    const API_BASE = window.location.port === '3000'
+      ? '/api/auth'
+      : 'http://localhost:5000/api/auth';
 
     const tabContainer = document.getElementById('tab-container');
     const tabLogin = document.getElementById('tab-login');

@@ -134,7 +134,10 @@
        JAVASCRIPT MANTIĞI
   ═══════════════════════════════════════════ -->
   <script>
-    const API_BASE = 'http://localhost:5000/api';
+    // Nginx ters proxy (:3000 -> /api) ve yerel backend (:5000) uyumlu API adresi
+    const API_BASE = window.location.port === '3000'
+      ? '/api'
+      : 'http://localhost:5000/api';
 
     // Toast bildirimi gösterici
     function showToast(message, isSuccess = true) {
