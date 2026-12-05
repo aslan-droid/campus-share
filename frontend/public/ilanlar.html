@@ -6,26 +6,27 @@
   <title>CampusShare — İlan Vitrini</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-50 min-h-screen font-sans flex flex-col text-gray-800">
+<body class="bg-gray-50 min-h-screen font-sans flex flex-col text-gray-800 antialiased">
 
   <!-- ══════════════════════════════════════════
-       NAVBAR (Hafta 3: Profilim bağlantısı ve Çıkış Yap)
+       NAVBAR (Hafta 4: Mobil uyumlu, detay & profil ile tutarlı)
   ═══════════════════════════════════════════ -->
   <nav class="bg-indigo-700 text-white shadow-md sticky top-0 z-50">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-      <a href="ilanlar.html" class="text-xl font-bold tracking-tight hover:opacity-85 transition flex items-center gap-2">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+      <a href="ilanlar.html" class="text-lg sm:text-xl font-bold tracking-tight hover:opacity-85 transition flex items-center gap-2 shrink-0">
         <span>🎓</span>
         <span>CampusShare</span>
       </a>
-      <div class="flex items-center gap-4 text-sm">
-        <a href="ilanlar.html" class="font-semibold underline underline-offset-4">İlanlar</a>
-        <a href="detay.html#ilan-ekle" class="bg-white text-indigo-700 hover:bg-indigo-50 font-semibold px-3.5 py-1.5 rounded-lg transition shadow-sm">
+      <div class="flex flex-wrap items-center gap-2.5 sm:gap-4 text-xs sm:text-sm">
+        <a href="ilanlar.html" class="font-semibold underline underline-offset-4 whitespace-nowrap">İlanlar</a>
+        <a href="detay.html#ilan-ekle" class="bg-white text-indigo-700 hover:bg-indigo-50 font-semibold px-3 py-1.5 rounded-lg transition shadow-sm whitespace-nowrap">
           + İlan Ekle
         </a>
-        <a href="profil.html" class="hover:underline opacity-90 transition flex items-center gap-1">
-          <span>👤</span> Profilim
+        <a href="profil.html" class="hover:underline opacity-95 transition flex items-center gap-1 whitespace-nowrap">
+          <span>👤</span>
+          <span>Profilim</span>
         </a>
-        <button id="btn-logout" type="button" class="text-indigo-200 hover:text-white hover:underline transition">
+        <button id="btn-logout" type="button" class="text-indigo-200 hover:text-white hover:underline transition whitespace-nowrap cursor-pointer">
           Çıkış Yap
         </button>
       </div>
@@ -35,20 +36,20 @@
   <!-- ══════════════════════════════════════════
        HERO / BAŞLIK ALANI
   ═══════════════════════════════════════════ -->
-  <header class="bg-gradient-to-r from-indigo-600 to-blue-600 text-white py-10 shadow-inner">
+  <header class="bg-gradient-to-r from-indigo-600 to-blue-600 text-white py-7 sm:py-10 shadow-inner">
     <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <div>
-        <h1 class="text-3xl font-extrabold tracking-tight">Kampüs İlan Vitrini</h1>
-        <p class="text-indigo-100 text-sm mt-1">
+      <div class="min-w-0">
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Kampüs İlan Vitrini</h1>
+        <p class="text-indigo-100 text-xs sm:text-sm mt-1">
           Öğrencilerden öğrencilere ders kitabı, elektronik, kıyafet ve kampüs eşyaları
         </p>
       </div>
-      <div class="flex flex-wrap items-center gap-3 self-start md:self-auto">
-        <div id="aktif-kullanici-rozet" class="hidden text-xs bg-white/10 border border-white/20 px-3.5 py-2 rounded-full">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3 self-start md:self-auto">
+        <div id="aktif-kullanici-rozet" class="hidden text-xs bg-white/10 border border-white/20 px-3.5 py-1.5 sm:py-2 rounded-full max-w-full truncate">
           👋 Merhaba, <strong id="kullanici-adi-metin" class="font-bold">Öğrenci</strong>
         </div>
-        <div class="text-xs bg-white/15 backdrop-blur-sm px-4 py-2 rounded-full">
-          Toplam <span id="ilan-sayisi" class="font-bold">0</span> aktif ilan gösteriliyor
+        <div class="text-xs bg-white/15 backdrop-blur-sm px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full whitespace-nowrap">
+          Toplam <span id="ilan-sayisi" class="font-bold">0</span> aktif ilan
         </div>
       </div>
     </div>
@@ -57,72 +58,75 @@
   <!-- ══════════════════════════════════════════
        ANA İÇERİK
   ═══════════════════════════════════════════ -->
-  <main class="max-w-6xl mx-auto px-4 py-8 flex-1 w-full space-y-8">
+  <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 flex-1 w-full space-y-6 sm:space-y-8">
 
     <!-- ══════════════════════════════════════════
          ARAMA ÇUBUĞU VE KATEGORİ FİLTRE BUTONLARI
-         (Hafta 3: Başlığa göre anlık filtreleme + Kategori seçimi)
+         (URL query param destekli: ?kategori=Kitap)
     ═══════════════════════════════════════════ -->
-    <section aria-label="Arama ve Kategori Filtreleri" class="bg-white rounded-2xl shadow-sm p-5 border border-gray-100 space-y-4">
-      
+    <section aria-label="Arama ve Kategori Filtreleri" class="bg-white rounded-2xl shadow-sm p-4 sm:p-5 border border-gray-100 space-y-4">
+
       <!-- Arama Çubuğu -->
       <div class="relative">
         <label for="arama-input" class="sr-only">İlan başlığına göre ara</label>
-        <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-400 pointer-events-none">
+        <span class="absolute inset-y-0 left-0 pl-3.5 sm:pl-4 flex items-center text-gray-400 pointer-events-none">
           🔍
         </span>
         <input
           id="arama-input"
           type="search"
-          placeholder="İlan başlığına göre anlık ara (örn: MacBook, Calculus, Hoodie...)"
+          placeholder="İlan başlığına göre ara (örn: Calculus, Mouse, Sweatshirt...)"
           autocomplete="off"
-          class="w-full pl-11 pr-24 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
+          class="w-full pl-10 sm:pl-11 pr-20 sm:pr-24 py-2.5 sm:py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
         />
         <button
           id="arama-temizle"
           type="button"
-          class="hidden absolute inset-y-1.5 right-2 px-3 text-xs font-semibold text-gray-500 hover:text-indigo-600 bg-gray-100 hover:bg-indigo-50 rounded-lg transition"
+          class="hidden absolute inset-y-1.5 right-1.5 sm:right-2 px-2.5 sm:px-3 text-xs font-semibold text-gray-500 hover:text-indigo-600 bg-gray-100 hover:bg-indigo-50 rounded-lg transition"
         >
           Temizle ✕
         </button>
       </div>
 
       <!-- Kategori Filtre Butonları -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t border-gray-100">
-        <span class="text-sm font-semibold text-gray-700">🏷️ Kategoriler:</span>
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pt-2 border-t border-gray-100">
+        <div class="flex items-center justify-between md:justify-start gap-2">
+          <span class="text-xs sm:text-sm font-semibold text-gray-700">🏷️ Kategoriler:</span>
+          <span id="aktif-filtre-rozet" class="hidden text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 rounded-full"></span>
+        </div>
         <div id="kategori-filtreleri" class="flex flex-wrap gap-2">
           <button
             type="button"
             data-category="Tümü"
-            class="kategori-btn px-4 py-2 rounded-xl text-sm font-semibold transition bg-indigo-600 text-white shadow-sm"
+            class="kategori-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white shadow-sm"
           >
             Tümü
           </button>
           <button
             type="button"
             data-category="Elektronik"
-            class="kategori-btn px-4 py-2 rounded-xl text-sm font-medium transition bg-gray-100 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600"
+            class="kategori-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition bg-gray-100 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600"
           >
             💻 Elektronik
           </button>
           <button
             type="button"
             data-category="Kitap"
-            class="kategori-btn px-4 py-2 rounded-xl text-sm font-medium transition bg-gray-100 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600"
+            class="kategori-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition bg-gray-100 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600"
           >
             📚 Kitap
           </button>
           <button
             type="button"
             data-category="Kıyafet"
-            class="kategori-btn px-4 py-2 rounded-xl text-sm font-medium transition bg-gray-100 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600"
+            class="kategori-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition bg-gray-100 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600"
           >
             🧥 Kıyafet
           </button>
           <button
             type="button"
             data-category="Diğer"
-            class="kategori-btn px-4 py-2 rounded-xl text-sm font-medium transition bg-gray-100 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600"
+            class="kategori-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition bg-gray-100 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600"
           >
             🎒 Diğer
           </button>
@@ -155,27 +159,27 @@
     </div>
 
     <!-- ══════════════════════════════════════════
-         BOŞ İLAN LİSTESİ DURUMU (Hafta 3: Kullanıcı dostu mesaj)
+         BOŞ İLAN LİSTESİ DURUMU
     ═══════════════════════════════════════════ -->
-    <div id="empty-state" class="hidden bg-white border border-gray-100 rounded-2xl shadow-sm p-12 text-center space-y-4">
+    <div id="empty-state" class="hidden bg-white border border-gray-100 rounded-2xl shadow-sm p-8 sm:p-12 text-center space-y-4">
       <div class="text-5xl">📭</div>
-      <h2 id="empty-state-title" class="text-xl font-bold text-gray-800">
+      <h2 id="empty-state-title" class="text-lg sm:text-xl font-bold text-gray-800">
         Aradığınız kriterlere uygun ilan bulunamadı
       </h2>
-      <p id="empty-state-desc" class="text-sm text-gray-500 max-w-md mx-auto leading-relaxed">
+      <p id="empty-state-desc" class="text-xs sm:text-sm text-gray-500 max-w-md mx-auto leading-relaxed">
         Seçtiğiniz kategoride veya arama kelimesinde henüz yayınlanmış aktif bir ilan yok. Filtreleri sıfırlayabilir ya da ilk ilanı siz ekleyebilirsiniz!
       </p>
       <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
         <button
           id="filtreleri-sifirla-btn"
           type="button"
-          class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold px-5 py-2.5 rounded-xl transition"
+          class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition"
         >
           Tüm İlanları Göster
         </button>
         <a
           href="detay.html#ilan-ekle"
-          class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition shadow-sm"
+          class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition shadow-sm"
         >
           + Yeni İlan Ekle
         </a>
@@ -184,33 +188,90 @@
 
     <!-- ══════════════════════════════════════════
          İLAN KARTLARI LİSTESİ
-         GET http://localhost:5000/api/listings
+         GET /api/listings?paginate=true&page=...&limit=...
     ═══════════════════════════════════════════ -->
     <section aria-label="İlan Listesi">
-      <div id="ilanlar-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      <div id="ilanlar-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"></div>
     </section>
+
+    <!-- ══════════════════════════════════════════
+         SAYFALAMA (PAGINATION) UI — HAFTA 4
+         Önceki / Sayfa Numaraları / Sonraki butonları
+    ═══════════════════════════════════════════ -->
+    <nav
+      id="pagination-container"
+      aria-label="İlan Sayfalama"
+      class="hidden bg-white rounded-2xl shadow-sm border border-gray-100 p-4 flex flex-col sm:flex-row items-center justify-between gap-4"
+    >
+      <!-- Sol: Gösterim aralığı ve sayfa başına ilan seçimi -->
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-xs sm:text-sm text-gray-600">
+        <span id="pagination-info" class="font-medium">Sayfa 1 / 1</span>
+        <span class="hidden sm:inline text-gray-300">|</span>
+        <label for="limit-select" class="inline-flex items-center gap-1.5 text-xs text-gray-500">
+          <span>Sayfa başı:</span>
+          <select
+            id="limit-select"
+            class="bg-gray-50 border border-gray-200 rounded-lg px-2 py-1 text-xs font-semibold text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          >
+            <option value="3">3</option>
+            <option value="6" selected>6</option>
+            <option value="9">9</option>
+            <option value="12">12</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- Sağ: Önceki / Sayfa numaraları / Sonraki -->
+      <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+        <button
+          id="prev-page-btn"
+          type="button"
+          class="inline-flex items-center justify-center gap-1 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-gray-200 bg-white text-gray-700 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 transition disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-gray-700 disabled:hover:border-gray-200"
+        >
+          ← Önceki
+        </button>
+
+        <div id="page-numbers" class="hidden sm:flex items-center gap-1"></div>
+        <span id="mobile-page-badge" class="sm:hidden text-xs font-semibold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-lg">
+          1 / 1
+        </span>
+
+        <button
+          id="next-page-btn"
+          type="button"
+          class="inline-flex items-center justify-center gap-1 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-gray-200 bg-white text-gray-700 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 transition disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-gray-700 disabled:hover:border-gray-200"
+        >
+          Sonraki →
+        </button>
+      </div>
+    </nav>
 
   </main>
 
   <!-- FOOTER -->
-  <footer class="text-center text-xs text-gray-400 py-6 mt-10 border-t bg-white">
+  <footer class="text-center text-xs text-gray-400 py-6 mt-10 border-t bg-white px-4">
     © 2026 CampusShare — Kampüs İçi İlan Platformu
   </footer>
 
   <!-- ═══════════════════════════════════════════════
        JAVASCRIPT
-       • Hafta 3: Giriş kontrolü (giriş yapılmamışsa index.html'e yönlendir)
-       • Hafta 3: Başlığa göre anlık arama çubuğu filtrelemesi
-       • Hafta 3: "Detayı Gör" butonu -> detay.html?id=<id>
-       • Hafta 3: Boş ilan listesi için kullanıcı dostu mesaj
-       • Hafta 2: GET http://localhost:5000/api/listings fetch() ve kategori filtresi
+       • Hafta 4: Mobil uyumluluk, URL query param (?kategori=Kitap), Sayfalama UI (Önceki/Sonraki)
+       • Hafta 4: Nginx ters proxy (/api) & yerel (:5000) uyumluluğu ve rate-limit (429) desteği
+       • Hafta 3: Giriş kontrolü, Profilim bağlantısı, anlık arama çubuğu, Detayı Gör yönlendirmesi
+       • Hafta 2: GET /api/listings fetch(), yüklenme animasyonu ve kategori filtresi
   ══════════════════════════════════════════════════ -->
   <script>
-    const API_BASE = 'http://localhost:5000/api';
+    // Nginx (:3000) üzerinden açılırsa /api ters proxy'sini, diğer durumlarda doğrudan :5000 backend'i kullanır
+    const API_BASE = window.location.port === '3000'
+      ? '/api'
+      : 'http://localhost:5000/api';
     const API_URL = `${API_BASE}/listings`;
 
+    const GECERLI_KATEGORILER = ['Tümü', 'Elektronik', 'Kitap', 'Kıyafet', 'Diğer'];
+    const GECERLI_LIMITLER = [3, 6, 9, 12];
+    const VARSAYILAN_LIMIT = 6;
+
     // ─── 1. OTURUM (AUTH) KONTROLÜ ───
-    // Kullanıcı giriş yapmamışsa doğrudan index.html'e yönlendir
     (function oturumKontrolu() {
       const token = localStorage.getItem('token');
       const userStr = localStorage.getItem('user');
@@ -221,7 +282,6 @@
         return;
       }
 
-      // Süre kontrolü
       if (expiresAt && new Date(expiresAt).getTime() <= Date.now()) {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
@@ -251,6 +311,7 @@
 
     // ─── DOM Elemanları ───
     const kategoriButonlari = document.querySelectorAll('.kategori-btn');
+    const aktifFiltreRozet = document.getElementById('aktif-filtre-rozet');
     const aramaInput = document.getElementById('arama-input');
     const aramaTemizleBtn = document.getElementById('arama-temizle');
     const filtreleriSifirlaBtn = document.getElementById('filtreleri-sifirla-btn');
@@ -266,11 +327,27 @@
     const emptyStateTitle = document.getElementById('empty-state-title');
     const emptyStateDesc = document.getElementById('empty-state-desc');
 
-    let aktifKategori = 'Tümü';
-    let tumIlanlar = []; // Seçili kategorideki API'den gelen ilanlar
+    // Sayfalama DOM Elemanları
+    const paginationContainer = document.getElementById('pagination-container');
+    const paginationInfo = document.getElementById('pagination-info');
+    const limitSelect = document.getElementById('limit-select');
+    const prevPageBtn = document.getElementById('prev-page-btn');
+    const nextPageBtn = document.getElementById('next-page-btn');
+    const pageNumbersEl = document.getElementById('page-numbers');
+    const mobilePageBadge = document.getElementById('mobile-page-badge');
 
-    const aktifSiniflar = 'kategori-btn px-4 py-2 rounded-xl text-sm font-semibold transition bg-indigo-600 text-white shadow-sm';
-    const pasifSiniflar = 'kategori-btn px-4 py-2 rounded-xl text-sm font-medium transition bg-gray-100 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600';
+    // Uygulama Durumu (State)
+    let aktifKategori = 'Tümü';
+    let aktifSayfa = 1;
+    let sunucuSayfasi = 1;
+    let sayfaLimiti = VARSAYILAN_LIMIT;
+    let toplamIlan = 0;
+    let toplamSayfa = 1;
+    let mevcutSayfaIlanlari = [];
+    let aramaOnbellek = { kategori: null, ilanlar: null };
+
+    const aktifSiniflar = 'kategori-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white shadow-sm';
+    const pasifSiniflar = 'kategori-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition bg-gray-100 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600';
 
     const kategoriRenkleri = {
       'Elektronik': {
@@ -291,7 +368,7 @@
       }
     };
 
-    // XSS koruması için metin kaçışı
+    // ─── YARDIMCI FONKSİYONLAR ───
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
       return String(str)
@@ -302,14 +379,12 @@
         .replace(/'/g, '&#039;');
     }
 
-    // Fiyat formatlama (₺)
     function formatPrice(price) {
       const num = Number(price);
       if (isNaN(num)) return '₺0';
       return '₺' + num.toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
     }
 
-    // Tarih formatlama
     function formatDate(dateStr) {
       if (!dateStr) return 'Belirtilmedi';
       const d = new Date(dateStr);
@@ -321,7 +396,79 @@
       });
     }
 
-    // ─── 2. İLAN KARTI ŞABLONU (Hafta 3: "Detayı Gör" -> detay.html?id=<id>) ───
+    // URL'den gelen kategori değerini standart kategori adına çevirir (?kategori=Kitap / ?kategori=kitap / ?category=Kitap)
+    function normalizeKategori(raw) {
+      if (!raw) return 'Tümü';
+      const temiz = String(raw).trim().toLocaleLowerCase('tr-TR');
+      const eslesme = {
+        'tümü': 'Tümü',
+        'tumu': 'Tümü',
+        'elektronik': 'Elektronik',
+        'kitap': 'Kitap',
+        'kıyafet': 'Kıyafet',
+        'kiyafet': 'Kıyafet',
+        'diğer': 'Diğer',
+        'diger': 'Diğer'
+      };
+      return eslesme[temiz] || 'Tümü';
+    }
+
+    // URL query parametrelerini oku (?kategori=Kitap&page=2&limit=6)
+    function urlDurumunuOku() {
+      const params = new URLSearchParams(window.location.search);
+      const rawKategori = params.get('kategori') || params.get('category') || 'Tümü';
+      const rawPage = parseInt(params.get('page') || params.get('sayfa') || '1', 10);
+      const rawLimit = parseInt(params.get('limit') || String(VARSAYILAN_LIMIT), 10);
+
+      aktifKategori = normalizeKategori(rawKategori);
+      aktifSayfa = !isNaN(rawPage) && rawPage >= 1 ? rawPage : 1;
+      sayfaLimiti = GECERLI_LIMITLER.includes(rawLimit) ? rawLimit : VARSAYILAN_LIMIT;
+      limitSelect.value = String(sayfaLimiti);
+    }
+
+    // Aktif kategori ve sayfa bilgisini tarayıcı URL'sine yansıt (?kategori=Kitap)
+    function urlDurumunuGuncelle(push = true) {
+      const params = new URLSearchParams();
+      if (aktifKategori && aktifKategori !== 'Tümü') {
+        params.set('kategori', aktifKategori);
+      }
+      if (aktifSayfa > 1) {
+        params.set('page', String(aktifSayfa));
+      }
+      if (sayfaLimiti !== VARSAYILAN_LIMIT) {
+        params.set('limit', String(sayfaLimiti));
+      }
+
+      const queryString = params.toString();
+      const yeniUrl = queryString ? `${window.location.pathname}?${queryString}` : window.location.pathname;
+      const mevcutUrl = `${window.location.pathname}${window.location.search}`;
+
+      if (yeniUrl !== mevcutUrl) {
+        if (push) {
+          window.history.pushState({ kategori: aktifKategori, page: aktifSayfa, limit: sayfaLimiti }, '', yeniUrl);
+        } else {
+          window.history.replaceState({ kategori: aktifKategori, page: aktifSayfa, limit: sayfaLimiti }, '', yeniUrl);
+        }
+      }
+    }
+
+    // Aktif kategori butonunu ve rozeti güncelle
+    function kategoriButonlariniGuncelle() {
+      kategoriButonlari.forEach((b) => {
+        const isSelected = b.getAttribute('data-category') === aktifKategori;
+        b.className = isSelected ? aktifSiniflar : pasifSiniflar;
+        b.setAttribute('aria-pressed', String(isSelected));
+      });
+
+      if (aktifKategori !== 'Tümü') {
+        aktifFiltreRozet.textContent = `Filtre: ${aktifKategori}`;
+        aktifFiltreRozet.classList.remove('hidden');
+      } else {
+        aktifFiltreRozet.classList.add('hidden');
+      }
+    }
+
+    // ─── 2. İLAN KARTI ŞABLONU ───
     function createListingCard(ilan) {
       const kategori = ilan.category || 'Diğer';
       const stil = kategoriRenkleri[kategori] || kategoriRenkleri['Diğer'];
@@ -340,34 +487,35 @@
       return `
         <article
           data-category="${escapeHtml(kategori)}"
-          class="ilan-karti bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-gray-100 overflow-hidden flex flex-col"
+          class="ilan-karti group bg-white rounded-2xl shadow-sm hover:shadow-md transition-all border border-gray-100 overflow-hidden flex flex-col"
         >
-          <div class="relative bg-gray-100 h-48 overflow-hidden">
+          <div class="relative bg-gray-100 h-48 sm:h-52 overflow-hidden">
             <img
               src="${gorsel}"
               alt="${baslik}"
-              class="w-full h-full object-cover"
+              loading="lazy"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               onerror="this.onerror=null;this.src='${stil.placeholder}';"
             />
             <span class="absolute top-3 left-3 ${stil.badge} text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
               ${escapeHtml(kategori)}
             </span>
           </div>
-          <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
-            <div>
-              <h2 class="text-lg font-bold text-gray-900 line-clamp-1">${baslik}</h2>
-              <p class="text-gray-500 text-sm mt-1 line-clamp-2">${aciklama}</p>
+          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4 min-w-0">
+            <div class="min-w-0">
+              <h2 class="text-base sm:text-lg font-bold text-gray-900 line-clamp-2 break-words leading-snug">${baslik}</h2>
+              <p class="text-gray-500 text-xs sm:text-sm mt-1.5 line-clamp-2 break-words leading-relaxed">${aciklama}</p>
             </div>
             <div class="pt-3 border-t border-gray-100 space-y-3">
-              <div class="flex items-center justify-between text-xs text-gray-500">
-                <span>👤 <strong class="font-medium text-gray-700">${satici}</strong></span>
-                <span>📅 ${tarih}</span>
+              <div class="flex items-center justify-between gap-2 text-xs text-gray-500">
+                <span class="truncate">👤 <strong class="font-medium text-gray-700">${satici}</strong></span>
+                <span class="shrink-0">📅 ${tarih}</span>
               </div>
-              <div class="flex items-center justify-between pt-1">
-                <span class="text-xl font-extrabold text-indigo-600">${fiyat}</span>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <span class="text-lg sm:text-xl font-extrabold text-indigo-600 whitespace-nowrap">${fiyat}</span>
                 <a
                   href="${detayUrl}"
-                  class="inline-flex items-center gap-1 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 px-3.5 py-2 rounded-xl transition shadow-sm"
+                  class="inline-flex items-center gap-1 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 px-3.5 py-2 rounded-xl transition shadow-sm whitespace-nowrap"
                 >
                   Detayı Gör →
                 </a>
@@ -378,51 +526,163 @@
       `;
     }
 
-    // ─── 3. ARAMA VE LİSTELEME (Başlığa göre anlık filtreleme + Boş durum mesajı) ───
-    function ilanlariEkranaBas() {
-      const arananKelime = (aramaInput.value || '').trim().toLocaleLowerCase('tr-TR');
-      aramaTemizleBtn.classList.toggle('hidden', arananKelime.length === 0);
+    // ─── 3. SAYFALAMA ARAYÜZÜNÜ GÜNCELLE (Hafta 4) ───
+    function sayfalamayiGuncelle(sayfa, topSayfa, topKayit, gosterilenAdet) {
+      if (topKayit === 0) {
+        paginationContainer.classList.add('hidden');
+        return;
+      }
 
-      const filtrelenmis = tumIlanlar.filter((ilan) => {
-        if (!arananKelime) return true;
-        const baslik = String(ilan.title || '').toLocaleLowerCase('tr-TR');
-        return baslik.includes(arananKelime);
+      paginationContainer.classList.remove('hidden');
+
+      const baslangic = (sayfa - 1) * sayfaLimiti + 1;
+      const bitis = Math.min(baslangic + gosterilenAdet - 1, topKayit);
+
+      paginationInfo.textContent = `${baslangic}–${bitis} / ${topKayit} ilan (Sayfa ${sayfa} / ${topSayfa})`;
+      mobilePageBadge.textContent = `${sayfa} / ${topSayfa}`;
+
+      prevPageBtn.disabled = sayfa <= 1;
+      nextPageBtn.disabled = sayfa >= topSayfa;
+
+      // Masaüstü için sayfa numarası butonları
+      const butonlar = [];
+      for (let i = 1; i <= topSayfa; i++) {
+        const aktif = i === sayfa;
+        butonlar.push(`
+          <button
+            type="button"
+            data-page="${i}"
+            aria-current="${aktif ? 'page' : 'false'}"
+            class="sayfa-numara-btn min-w-[2.25rem] h-9 px-2.5 rounded-xl text-xs font-semibold transition ${
+              aktif
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : 'bg-gray-100 text-gray-700 hover:bg-indigo-50 hover:text-indigo-700'
+            }"
+          >
+            ${i}
+          </button>
+        `);
+      }
+      pageNumbersEl.innerHTML = butonlar.join('');
+
+      pageNumbersEl.querySelectorAll('.sayfa-numara-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const hedef = parseInt(btn.getAttribute('data-page'), 10);
+          if (!isNaN(hedef) && hedef !== aktifSayfa) {
+            sayfayaGit(hedef);
+          }
+        });
       });
+    }
 
-      ilanSayisiEl.textContent = String(filtrelenmis.length);
+    // ─── 4. ARAMA VE LİSTELEME ───
+    function bosDurumuGoster(arananKelime) {
+      ilanlarGrid.innerHTML = '';
+      paginationContainer.classList.add('hidden');
 
-      if (filtrelenmis.length === 0) {
-        ilanlarGrid.innerHTML = '';
-        if (arananKelime && tumIlanlar.length > 0) {
-          emptyStateTitle.textContent = `"${aramaInput.value.trim()}" için ilan bulunamadı`;
-          emptyStateDesc.textContent = 'Aradığınız başlıkla eşleşen bir ilan bulamadık. Farklı bir anahtar kelime deneyebilir veya arama filtresini temizleyebilirsiniz.';
-        } else if (aktifKategori !== 'Tümü') {
-          emptyStateTitle.textContent = `${aktifKategori} kategorisinde henüz ilan bulunmuyor`;
-          emptyStateDesc.textContent = 'Seçtiğiniz kategoride yayınlanmış aktif bir ilan yok. Diğer kategorilere göz atabilir veya ilk ilanı siz ekleyebilirsiniz!';
-        } else {
-          emptyStateTitle.textContent = 'Henüz yayınlanmış ilan bulunmuyor';
-          emptyStateDesc.textContent = 'Kampüs vitrininde şu an aktif bir ilan yok. İlk ilanı paylaşarak vitrini başlatabilirsiniz!';
-        }
-        emptyState.classList.remove('hidden');
+      if (arananKelime) {
+        emptyStateTitle.textContent = `"${aramaInput.value.trim()}" için ilan bulunamadı`;
+        emptyStateDesc.textContent = 'Aradığınız başlıkla eşleşen bir ilan bulamadık. Farklı bir anahtar kelime deneyebilir veya arama filtresini temizleyebilirsiniz.';
+      } else if (aktifKategori !== 'Tümü') {
+        emptyStateTitle.textContent = `${aktifKategori} kategorisinde henüz ilan bulunmuyor`;
+        emptyStateDesc.textContent = 'Seçtiğiniz kategoride yayınlanmış aktif bir ilan yok. Diğer kategorilere göz atabilir veya ilk ilanı siz ekleyebilirsiniz!';
+      } else {
+        emptyStateTitle.textContent = 'Henüz yayınlanmış ilan bulunmuyor';
+        emptyStateDesc.textContent = 'Kampüs vitrininde şu an aktif bir ilan yok. İlk ilanı paylaşarak vitrini başlatabilirsiniz!';
+      }
+      emptyState.classList.remove('hidden');
+    }
+
+    function kartlariEkranaBas(ilanlar, sayfa, topSayfa, topKayit, arananKelime = '') {
+      ilanSayisiEl.textContent = String(topKayit);
+
+      if (!ilanlar || ilanlar.length === 0) {
+        bosDurumuGoster(arananKelime);
         return;
       }
 
       emptyState.classList.add('hidden');
-      ilanlarGrid.innerHTML = filtrelenmis.map(createListingCard).join('');
+      ilanlarGrid.innerHTML = ilanlar.map(createListingCard).join('');
+      sayfalamayiGuncelle(sayfa, topSayfa, topKayit, ilanlar.length);
     }
 
-    // ─── 4. BACKEND'DEN İLANLARI ÇEKME ───
-    async function ilanlariGetir(kategori = 'Tümü') {
-      aktifKategori = kategori;
+    // Arama çubuğuna yazıldığında (tüm sayfalarda tutarlı arama + sayfalama)
+    async function aramayiUygula() {
+      const arananKelime = (aramaInput.value || '').trim().toLocaleLowerCase('tr-TR');
+      aramaTemizleBtn.classList.toggle('hidden', arananKelime.length === 0);
+
+      // Arama boşsa sunucu taraflı sayfalanmış mevcut sayfayı göster
+      if (!arananKelime) {
+        aktifSayfa = sunucuSayfasi;
+        kartlariEkranaBas(mevcutSayfaIlanlari, aktifSayfa, toplamSayfa, toplamIlan, '');
+        return;
+      }
+
+      // Çok sayfalı sonuçlarda arama yapılıyorsa kategorinin tüm ilanlarını bir kez önbelleğe al
+      let kaynakIlanlar = mevcutSayfaIlanlari;
+      if (toplamSayfa > 1) {
+        if (aramaOnbellek.kategori === aktifKategori && Array.isArray(aramaOnbellek.ilanlar)) {
+          kaynakIlanlar = aramaOnbellek.ilanlar;
+        } else {
+          try {
+            const token = localStorage.getItem('token');
+            const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+            const tumUrl = aktifKategori !== 'Tümü'
+              ? `${API_URL}?category=${encodeURIComponent(aktifKategori)}`
+              : API_URL;
+            const res = await fetch(tumUrl, { headers });
+            if (res.ok) {
+              const data = await res.json();
+              kaynakIlanlar = Array.isArray(data) ? data : (Array.isArray(data.data) ? data.data : []);
+              aramaOnbellek = { kategori: aktifKategori, ilanlar: kaynakIlanlar };
+            }
+          } catch (e) {
+            kaynakIlanlar = mevcutSayfaIlanlari;
+          }
+        }
+      }
+
+      const filtrelenmis = kaynakIlanlar.filter((ilan) => {
+        const baslik = String(ilan.title || '').toLocaleLowerCase('tr-TR');
+        return baslik.includes(arananKelime);
+      });
+
+      const filtreliToplam = filtrelenmis.length;
+      const filtreliToplamSayfa = Math.max(1, Math.ceil(filtreliToplam / sayfaLimiti));
+      if (aktifSayfa > filtreliToplamSayfa) {
+        aktifSayfa = 1;
+      }
+
+      const baslangicIdx = (aktifSayfa - 1) * sayfaLimiti;
+      const sayfaDilimi = filtrelenmis.slice(baslangicIdx, baslangicIdx + sayfaLimiti);
+      kartlariEkranaBas(sayfaDilimi, aktifSayfa, filtreliToplamSayfa, filtreliToplam, arananKelime);
+    }
+
+    // ─── 5. BACKEND'DEN İLANLARI ÇEKME (Sayfalama + Kategori Query Param) ───
+    async function ilanlariGetir(kategori = 'Tümü', sayfa = 1, urlPush = true) {
+      aktifKategori = normalizeKategori(kategori);
+      aktifSayfa = Math.max(1, Number(sayfa) || 1);
+
+      kategoriButonlariniGuncelle();
+      urlDurumunuGuncelle(urlPush);
 
       loadingSpinner.classList.remove('hidden');
       errorBox.classList.add('hidden');
       emptyState.classList.add('hidden');
+      paginationContainer.classList.add('hidden');
       ilanlarGrid.innerHTML = '';
 
-      const endpoint = kategori && kategori !== 'Tümü'
-        ? `${API_URL}?category=${encodeURIComponent(kategori)}`
-        : API_URL;
+      const queryParams = new URLSearchParams({
+        paginate: 'true',
+        page: String(aktifSayfa),
+        limit: String(sayfaLimiti)
+      });
+
+      if (aktifKategori && aktifKategori !== 'Tümü') {
+        queryParams.set('category', aktifKategori);
+      }
+
+      const endpoint = `${API_URL}?${queryParams.toString()}`;
 
       try {
         const token = localStorage.getItem('token');
@@ -437,62 +697,142 @@
           return;
         }
 
+        if (response.status === 429) {
+          throw new Error('Çok fazla istek gönderildi. Lütfen kısa bir süre bekleyip tekrar deneyin.');
+        }
+
         if (!response.ok) {
           throw new Error(`Sunucu yanıt hatası (${response.status})`);
         }
 
-        const ilanlar = await response.json();
+        const payload = await response.json();
         loadingSpinner.classList.add('hidden');
 
-        tumIlanlar = Array.isArray(ilanlar) ? ilanlar : [];
-        ilanlariEkranaBas();
+        // Hafta 4 sayfalanmış nesne yanıtı ({ data, pagination }) veya geriye uyumlu dizi yanıtı
+        if (payload && Array.isArray(payload.data) && payload.pagination) {
+          mevcutSayfaIlanlari = payload.data;
+          toplamIlan = Number(payload.pagination.total) || 0;
+          toplamSayfa = Math.max(1, Number(payload.pagination.totalPages) || 1);
+          aktifSayfa = Number(payload.pagination.page) || aktifSayfa;
+          sunucuSayfasi = aktifSayfa;
+        } else if (Array.isArray(payload)) {
+          toplamIlan = payload.length;
+          toplamSayfa = Math.max(1, Math.ceil(toplamIlan / sayfaLimiti));
+          const baslangic = (aktifSayfa - 1) * sayfaLimiti;
+          mevcutSayfaIlanlari = payload.slice(baslangic, baslangic + sayfaLimiti);
+          sunucuSayfasi = aktifSayfa;
+        } else {
+          mevcutSayfaIlanlari = [];
+          toplamIlan = 0;
+          toplamSayfa = 1;
+          sunucuSayfasi = 1;
+        }
+
+        // Geçersiz yüksek sayfa numarası girilmişse son geçerli sayfaya dön
+        if (aktifSayfa > toplamSayfa && toplamIlan > 0) {
+          ilanlariGetir(aktifKategori, toplamSayfa, false);
+          return;
+        }
+
+        const arananKelime = (aramaInput.value || '').trim();
+        if (arananKelime) {
+          aramayiUygula();
+        } else {
+          kartlariEkranaBas(mevcutSayfaIlanlari, aktifSayfa, toplamSayfa, toplamIlan, '');
+        }
       } catch (err) {
         console.error('İlanlar çekilirken hata oluştu:', err);
         loadingSpinner.classList.add('hidden');
         ilanSayisiEl.textContent = '0';
-        errorText.textContent = 'İlanlar sunucudan alınamadı. Lütfen backend servisinin (http://localhost:5000) çalıştığından emin olun.';
+        errorText.textContent = err.message && err.message.includes('Çok fazla')
+          ? err.message
+          : 'İlanlar sunucudan alınamadı. Lütfen backend servisinin çalıştığından emin olun.';
         errorBox.classList.remove('hidden');
       }
     }
 
-    // ─── 5. OLAY DİNLEYİCİLERİ (EVENT LISTENERS) ───
+    // Sayfa değiştirme yardımcısı
+    function sayfayaGit(hedefSayfa) {
+      const arananKelime = (aramaInput.value || '').trim();
+      aktifSayfa = Math.max(1, hedefSayfa);
+
+      if (arananKelime) {
+        aramayiUygula();
+      } else {
+        ilanlariGetir(aktifKategori, aktifSayfa, true);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ─── 6. OLAY DİNLEYİCİLERİ (EVENT LISTENERS) ───
     // Başlığa göre anlık arama
     aramaInput.addEventListener('input', () => {
-      ilanlariEkranaBas();
+      aktifSayfa = 1;
+      aramayiUygula();
     });
 
     // Arama temizleme butonu
     aramaTemizleBtn.addEventListener('click', () => {
       aramaInput.value = '';
-      ilanlariEkranaBas();
+      aktifSayfa = 1;
+      ilanlariGetir(aktifKategori, 1, false);
       aramaInput.focus();
     });
 
-    // Kategori filtre butonları
+    // Kategori filtre butonları (URL ?kategori=... ile senkronize)
     kategoriButonlari.forEach((btn) => {
       btn.addEventListener('click', () => {
         const secilenKategori = btn.getAttribute('data-category');
-
-        kategoriButonlari.forEach((b) => {
-          b.className = b === btn ? aktifSiniflar : pasifSiniflar;
-        });
-
-        ilanlariGetir(secilenKategori);
+        aramaOnbellek = { kategori: null, ilanlar: null };
+        ilanlariGetir(secilenKategori, 1, true);
       });
+    });
+
+    // Sayfalama butonları: Önceki / Sonraki
+    prevPageBtn.addEventListener('click', () => {
+      if (aktifSayfa > 1) {
+        sayfayaGit(aktifSayfa - 1);
+      }
+    });
+
+    nextPageBtn.addEventListener('click', () => {
+      sayfayaGit(aktifSayfa + 1);
+    });
+
+    // Sayfa başına gösterilecek ilan adedi seçimi
+    limitSelect.addEventListener('change', () => {
+      const yeniLimit = parseInt(limitSelect.value, 10);
+      if (GECERLI_LIMITLER.includes(yeniLimit)) {
+        sayfaLimiti = yeniLimit;
+        aktifSayfa = 1;
+        const arananKelime = (aramaInput.value || '').trim();
+        if (arananKelime) {
+          urlDurumunuGuncelle(false);
+          aramayiUygula();
+        } else {
+          ilanlariGetir(aktifKategori, 1, true);
+        }
+      }
     });
 
     // Boş durumdaki "Tüm İlanları Göster" butonu
     filtreleriSifirlaBtn.addEventListener('click', () => {
       aramaInput.value = '';
-      kategoriButonlari.forEach((b) => {
-        b.className = b.getAttribute('data-category') === 'Tümü' ? aktifSiniflar : pasifSiniflar;
-      });
-      ilanlariGetir('Tümü');
+      aramaTemizleBtn.classList.add('hidden');
+      aramaOnbellek = { kategori: null, ilanlar: null };
+      ilanlariGetir('Tümü', 1, true);
     });
 
     // Tekrar dene butonu
     retryBtn.addEventListener('click', () => {
-      ilanlariGetir(aktifKategori);
+      ilanlariGetir(aktifKategori, aktifSayfa, false);
+    });
+
+    // Tarayıcı geri / ileri tuşları ile ?kategori= ve ?page= senkronizasyonu
+    window.addEventListener('popstate', () => {
+      urlDurumunuOku();
+      ilanlariGetir(aktifKategori, aktifSayfa, false);
     });
 
     // Güvenli Çıkış Yap butonu
@@ -514,9 +854,10 @@
       window.location.replace('index.html');
     });
 
-    // Sayfa yüklendiğinde tüm ilanları çek
+    // Sayfa yüklendiğinde URL'deki ?kategori= ve ?page= parametrelerini okuyup ilanları çek
     document.addEventListener('DOMContentLoaded', () => {
-      ilanlariGetir('Tümü');
+      urlDurumunuOku();
+      ilanlariGetir(aktifKategori, aktifSayfa, false);
     });
   </script>
 </body>
