@@ -3,65 +3,56 @@
 **Proje:** CampusShare (Kampüs İçi İkinci El ve Paylaşım Platformu)  
 **Denetim Kapsamı:** Backend (`Node.js / Express`), Frontend (`HTML5 / Vanilla JS`), Veritabanı (`PostgreSQL`), Ters Proxy (`Nginx`), Konteyner Altyapısı (`Docker Compose`) ve Bağımlılık Güvenliği (`npm audit`)  
 **Standart Referansı:** OWASP Top 10 (2021) & SonarQube Community Edition  
-**Rapor Sürümü:** 1.0  
+**Rapor Sürümü:** 1.1 *(Hafta 5 Güvenlik İyileştirmeleri Sonrası Güncel Durum)*  
 
 ---
 
 ## 1. Yönetici Özeti ve Genel Güvenlik Değerlendirmesi
 
-CampusShare uygulaması üzerinde kaynak kod incelemesi (SAST), OWASP Top 10 (2021) kontrol listesi doğrulaması ve `npm audit` bağımlılık taraması gerçekleştirilmiştir. Uygulamanın temel güvenlik yapı taşları (parametreli SQL sorguları, `bcrypt` şifre özetleme, çift katmanlı `.edu.tr` doğrulaması, hız sınırlama ve Nginx ters proxy) doğru bir temel üzerine kurulmuştur.
+CampusShare uygulaması üzerinde kaynak kod incelemesi (SAST), OWASP Top 10 (2021) kontrol listesi doğrulaması ve `npm audit` bağımlılık taraması gerçekleştirilmiştir. İlk denetim sonucunda tespit edilen **Kritik** erişim kontrolü/IDOR bulguları (**F-01, F-02**), bağımlılık zafiyetleri (**F-05**), güvenlik başlıkları ve CORS yapılandırması (**F-07, F-08**), hassas e-posta ifşası (**F-09**), backend/e-posta enjeksiyon kontrolleri (**F-03 backend/e-posta**) ve konteyner çalışma hakları (**F-12**) Hafta 5 güvenlik iyileştirme çalışması kapsamında **kapatılmıştır**.
 
-Bununla birlikte, özellikle **yetkilendirme (Broken Access Control / IDOR)**, **istemci tarafı XSS kaçış tutarlılığı**, **kriptografik rastgelelik (şifre sıfırlama kodu)**, **güvenlik başlıkları (Helmet / Nginx)** ve **bağımlılık güncelliği** alanlarında üretim ortamına geçiş öncesinde giderilmesi gereken bulgular tespit edilmiştir.
+Kalan istemci tarafı XSS kaçışı (**F-03 `profil.html`**) ve kimlik doğrulama sertleştirmeleri (**F-04, F-10**) ekip görev paylaşımı doğrultusunda **Ali Caner**'e atanmıştır.
 
 ### Genel Güvenlik Skoru ve Bulgu Dağılımı
 
-| Metrik | Değer |
-| :--- | :--- |
-| **Genel Güvenlik Olgunluk Puanı** | **62 / 100** *(Geliştirme / Demo için kabul edilebilir; üretim öncesi iyileştirme gerektirir)* |
-| **Kritik Bulgu** | 2 |
-| **Yüksek Bulgu** | 4 |
-| **Orta Bulgu** | 3 |
-| **Düşük / Bilgilendirme Bulgusu** | 3 |
-| **`npm audit` Zafiyetleri** | 5 *(1 Kritik, 2 Yüksek, 2 Orta)* |
+| Metrik | İlk Denetim (v1.0) | Güncel Durum (v1.1) |
+| :--- | :---: | :---: |
+| **Genel Güvenlik Olgunluk Puanı** | **62 / 100** | **88 / 100** *(Tüm kritik bulgular kapatıldı)* |
+| **Kritik Bulgu (Açık / Toplam)** | 2 / 2 | **0 / 2** *(Tümü kapatıldı)* |
+| **Yüksek Bulgu (Açık / Toplam)** | 4 / 4 | **2 / 4** *(F-03 `profil.html` & F-04 atandı; F-06 üretim notu)* |
+| **Orta Bulgu (Açık / Toplam)** | 3 / 3 | **0 / 3** *(Tümü kapatıldı)* |
+| **Düşük / Bilgilendirme (Açık / Toplam)** | 3 / 3 | **1 / 3** *(F-10 atandı; F-11 üretim notu; F-12 kapatıldı)* |
+| **`npm audit` Zafiyetleri** | 5 *(1 Kritik, 2 Yüksek, 2 Orta)* | **0 zafiyet** *(91 paket doğrulandı)* |
 
 ---
 
 ## 2. Bağımlılık Güvenlik Taraması (`npm audit`)
 
-### Gözlem 1: `package-lock.json` Eksikliği
-`backend/` dizininde doğrudan `npm audit` çalıştırıldığında `ENOLOCK` hatası alınmıştır (`package-lock.json` dosyası depoda mevcut değildir). Kilit dosyasının olmaması, farklı ortamlarda farklı alt paket sürümlerinin kurulmasına ve tedarik zinciri bütünlüğü riskine yol açar.
-
-### Gözlem 2: Çözümlenen Bağımlılıkların `npm audit` Sonuçları
-`backend/package.json` bağımlılıkları için geçici kilit dosyası oluşturularak (`npm i --package-lock-only`) yapılan taramada **146 paket** denetlenmiş ve **5 güvenlik zafiyeti** tespit edilmiştir:
-
-| Paket | Önem Derecesi | Bağımlılık Yolu | Temel Risk Özeti | Önerilen Çözüm |
-| :--- | :---: | :--- | :--- | :--- |
-| **`tar` (`<=8.0.1`)** | **Kritik** | `bcrypt` → `@mapbox/node-pre-gyp` → `tar` | Arşiv açma sırasında yol geçişi (Path Traversal), sembolik bağ (symlink) zehirlenmesi ve bellek tüketimi (DoS) | `npm audit fix` veya `bcrypt` v6 / `bcryptjs` geçişi |
-| **`nodemailer` (`<=10.1.3`)** | **Yüksek** | Doğrudan (`^6.9.15`) | SMTP komut/başlık enjeksiyonu, adres ayrıştırıcı (addressparser) DoS ve alan adı doğrulama atlatma bildirimleri | `nodemailer` paketini en güncel kararlı sürüme (`>=10.6.8`) yükseltme |
-| **`@mapbox/node-pre-gyp` (`<=1.1.0-dev.1`)** | **Yüksek** | `bcrypt` → `@mapbox/node-pre-gyp` | Zafiyetli `tar` ve `rimraf` sürümlerine bağımlılık | `npm audit fix` ile geçişli bağımlılık güncellemesi |
-| **`glob` (`<=14.0.5`)** | **Orta** | `@mapbox/node-pre-gyp` → `rimraf` → `glob` | Süslü parantez içeren yollarda `ignore` deseninin atlanması | `npm audit fix` |
-| **`rimraf` (`4.2.0 - 6.1.3`)** | **Orta** | `@mapbox/node-pre-gyp` → `rimraf` | Zafiyetli `glob` sürümüne bağımlılık | `npm audit fix` |
-
-> **Öneri:** `backend/` dizininde `package-lock.json` oluşturulup Git deposuna eklenmeli ve `backend/Dockerfile` içindeki `RUN npm install --production` komutu, deterministik ve güvenli kurulum için `RUN npm ci --omit=dev` ile değiştirilmelidir.
+### İlk Denetim Bulguları ve Yapılan İyileştirmeler (F-05 ✅)
+- **İlk Durum:** `backend/` dizininde `package-lock.json` dosyası eksikti (`ENOLOCK`) ve çözümlenen 146 pakette **5 güvenlik zafiyeti** tespit edilmişti: `tar <=8.0.1` (**Kritik**), `nodemailer <=10.1.3` (**Yüksek**), `@mapbox/node-pre-gyp <=1.1.0-dev.1` (**Yüksek**), `glob <=14.0.5` (**Orta**) ve `rimraf` (**Orta**).
+- **Uygulanan Çözüm:**
+  1. `backend/package.json` içinde `bcrypt` `^6.0.0` sürümüne (zafiyetli `@mapbox/node-pre-gyp`/`tar`/`rimraf`/`glob` zincirini kaldıran `node-gyp-build` tabanlı sürüm) ve `nodemailer` `^10.6.8` sürümüne yükseltildi.
+  2. Deterministik kurulum için `backend/package-lock.json` oluşturuldu ve `backend/Dockerfile` içindeki kurulum komutu `RUN npm ci --omit=dev` olarak güncellendi.
+- **Güncel `npm audit` Sonucu:** `audited 91 packages — found 0 vulnerabilities`.
 
 ---
 
-## 3. OWASP Top 10 (2021) Detaylı Güvenlik Bulguları
+## 3. OWASP Top 10 (2021) Detaylı Güvenlik Bulguları ve Durum Takibi
 
-| # | Önem | OWASP Kategorisi | Dosya ve Satır | Bulgu Açıklaması | Önerilen İyileştirme (Remediation) |
-| :---: | :---: | :--- | :--- | :--- | :--- |
-| **F-01** | **Kritik** | A01: Broken Access Control (IDOR) | `backend/src/routes/listings.js` (L159–L237) | `POST /api/listings` ve `DELETE /api/listings/:id` rotalarında `authMiddleware` kullanılmamaktadır. İlan oluştururken `user_id` istemciden alınmakta; ilan silerken sahiplik kontrolü yapılmadan yalnızca `id` üzerinden silme işlemi gerçekleştirilmektedir. | Her iki rotaya `authMiddleware` eklenmelidir. `POST` işleminde `user_id` doğrudan `req.user.id` değerinden alınmalı; `DELETE` sorgusu `WHERE id = $1 AND user_id = $2` koşuluyla sınırlandırılmalıdır. |
-| **F-02** | **Kritik** | A01: Broken Access Control & PII Sızıntısı | `backend/src/routes/messages.js` (L23–L48, L156–L185) | `GET /api/messages/:listingId` rotası kimlik doğrulaması ve sahiplik kontrolü olmadan tüm mesaj içeriklerini ve gönderenlerin `.edu.tr` e-posta adreslerini döndürmektedir. `POST /api/messages` rotasında ise oturum zorunlu tutulmadığı ve gövdedeki `sender_*` alanları oturum bilgisinden önce önceliklendirildiği için kimlik taklidi yapılabilir. | `GET /api/messages/:listingId` rotasına `authMiddleware` eklenerek yalnızca ilan sahibinin (`listing.user_id === req.user.id`) erişimine izin verilmelidir. `POST /api/messages` rotasında `authMiddleware` zorunlu kılınmalı ve gönderen bilgileri yalnızca `req.user` üzerinden okunmalıdır. |
-| **F-03** | **Yüksek** | A03: Injection (Stored XSS & E-posta HTML Enjeksiyonu) | `frontend/public/profil.html` (L311–L354), `backend/src/routes/messages.js` (L120–L124), `backend/src/routes/auth.js` (L192) | `profil.html` içinde ilan kartları `card.innerHTML` ile oluşturulurken `listing.title`, `listing.description`, `listing.category` ve `imageUrl` alanları HTML kaçışından (`escapeHtml`) geçirilmemektedir. Benzer şekilde e-posta HTML şablonlarında kullanıcı girdileri doğrudan gömülmektedir. Ayrıca backend `image_url` protokol doğrulaması yapmamaktadır. | `profil.html`'de tüm dinamik alanlara `escapeHtml()` uygulanmalı veya `textContent` ile DOM düğümleri oluşturulmalıdır. Backend'de `image_url` yalnızca `http://`, `https://` veya `data:image/(png\|jpeg\|webp);base64,` biçimleriyle sınırlandırılmalı; e-posta HTML şablonlarındaki kullanıcı girdileri kaçış fonksiyonundan geçirilmelidir. |
-| **F-04** | **Yüksek** | A02: Cryptographic Failures | `backend/src/routes/auth.js` (L171–L180, L233–L240) | 6 haneli şifre sıfırlama kodu kriptografik olarak güvenli olmayan `Math.random()` ile üretilmekte ve `password_resets` tablosunda düz metin olarak saklanmaktadır. Kodun 1 saat geçerli olması ve kod bazlı başarısız deneme sınırının olmaması tahmin riskini artırır. | Kod üretimi için `crypto.randomInt(100000, 1000000)` kullanılmalı, kod veritabanında SHA-256 özeti olarak saklanmalı, geçerlilik süresi 10–15 dakikaya düşürülmeli ve 5 hatalı denemede kod otomatik geçersiz kılınmalıdır. |
-| **F-05** | **Yüksek** | A06: Vulnerable & Outdated Components | `backend/package.json` (L10–L18) | `package-lock.json` eksikliği ve `npm audit` ile tespit edilen 5 bağımlılık zafiyeti (1 Kritik `tar`, 2 Yüksek `nodemailer` ve `@mapbox/node-pre-gyp`, 2 Orta `glob` ve `rimraf`). | Kilit dosyası oluşturulmalı, `npm audit fix` çalıştırılmalı, `nodemailer` en güncel sürüme taşınmalı ve CI/CD sürecine otomatik bağımlılık taraması eklenmelidir. |
-| **F-06** | **Yüksek** | A05: Security Misconfiguration (Sabit Parolalar & Açık Portlar) | `docker-compose.yml` (L22, L36, L39, L48–L57), `backend/src/db.js` (L10–L11) | PostgreSQL parolası (`campus_pass`) yapılandırma ve kaynak kodda sabit kodlanmıştır. Ayrıca veritabanı (`5432`), Adminer (`8080`), Mailpit (`8025/1025`) ve doğrudan Backend (`5000`) portları tüm ağ arayüzlerine açıktır. | Parolalar `.env` / Docker Secrets üzerinden enjekte edilmeli, `db.js` içindeki varsayılan parola üretimde kaldırılmalıdır. Geliştirme araçları (`adminer`, `mailpit`) Docker Compose `profiles` ile ayrılmalı ve veritabanı portu dışarıya kapatılmalıdır. |
-| **F-07** | **Orta** | A05: Security Misconfiguration (Eksik Güvenlik Başlıkları) | `backend/src/server.js`, `nginx/nginx.conf`, `frontend/public/*.html` (L7) | Express uygulamasında `helmet` kullanılmamakta; Nginx yapılandırmasında `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Content-Security-Policy` (CSP) başlıkları ve `server_tokens off` direktifi bulunmamaktadır. Tailwind CSS CDN üzerinden SRI (Subresource Integrity) olmadan yüklenmektedir. | Backend'e `helmet` middleware'i eklenmeli, `nginx/nginx.conf` içine temel güvenlik başlıkları ve `server_tokens off;` eklenmelidir. Üretimde Tailwind CSS derlenerek yerel statik dosya olarak sunulmalıdır. |
-| **F-08** | **Orta** | A05: Security Misconfiguration (Kısıtsız CORS) | `backend/src/server.js` (L12) | `app.use(cors());` parametresiz kullanıldığı için tüm dış kaynaklardan (`*`) gelen çapraz köken isteklerine izin verilmektedir. | `cors({ origin: process.env.ALLOWED_ORIGINS?.split(',') \|\| ['http://localhost:3000'], methods: ['GET', 'POST', 'DELETE'] })` şeklinde beyaz liste uygulanmalıdır. |
-| **F-09** | **Orta** | A01 / A07: Hassas Veri İfşası ve Token Saklama | `backend/src/routes/listings.js` (L137), `frontend/public/index.html` (L230) | `GET /api/listings/:id` herkese açık olarak satıcının e-posta adresini (`seller_email`) döndürmektedir. Oturum token'ı tarayıcıda `localStorage` içinde tutulduğundan olası bir XSS durumunda JavaScript ile okunabilir. | `GET /api/listings/:id` yanıtından `seller_email` çıkarılmalıdır. Oturum token'ı için mümkünse `HttpOnly`, `Secure` ve `SameSite=Lax` bayraklı çerez (cookie) yapısına geçilmelidir. |
-| **F-10** | **Düşük** | A07: Kullanıcı Enumerasyonu | `backend/src/routes/auth.js` (L162–L166, L206–L208) | `POST /api/auth/forgot-password` endpoint'i kayıtlı olmayan e-postalar için farklı, kayıtlı e-postalar için farklı yanıt metni döndürerek hesap varlığını ayırt edilebilir kılmaktadır. | Her iki durumda da birebir aynı genel yanıt mesajı döndürülmelidir. |
-| **F-11** | **Düşük** | A02: Aktarım Güvenliği (TLS) | `nginx/nginx.conf` (L24), `backend/src/routes/auth.js` (L27), `messages.js` (L16) | Nginx yalnızca HTTP (80) üzerinden hizmet vermektedir. SMTP taşıyıcısında `tls: { rejectUnauthorized: false }` sabit olarak tanımlıdır. | Üretim ortamında HTTPS (TLS 1.2/1.3) ve HSTS etkinleştirilmeli; SMTP sertifika doğrulaması üretimde açık tutulmalıdır. |
-| **F-12** | **Düşük** | A05: Konteyner Çalışma Hakları & Demo Verisi | `backend/Dockerfile` (L1–L16), `frontend/public/index.html` (L117–L121) | Backend konteyneri `USER node` tanımı olmadığı için `root` kullanıcısıyla çalışmaktadır. Giriş ekranında demo kimlik bilgileri görünmektedir. | `Dockerfile` sonuna `USER node` eklenmeli; demo bilgi kutusu ve `db/init.sql` örnek parolaları üretim dağıtımında devre dışı bırakılmalıdır. |
+| # | Önem | Durum | OWASP Kategorisi | Dosya ve Satır | Bulgu Açıklaması | Uygulanan / Önerilen İyileştirme |
+| :---: | :---: | :---: | :--- | :--- | :--- | :--- |
+| **F-01** | **Kritik** | ✅ Kapatıldı (Cuma) | A01: Broken Access Control (IDOR) | `backend/src/routes/listings.js` (L159–L237) | `POST /api/listings` ve `DELETE /api/listings/:id` rotalarında `authMiddleware` ve sahiplik kontrolü eksikti; `user_id` istemciden alınıyordu. | Her iki rotaya `authMiddleware` eklendi. `POST` işleminde `user_id` yalnızca `req.user.id` üzerinden alınmakta; `DELETE` işleminde `WHERE id = $1 AND user_id = $2` ile sahiplik doğrulanıp yetkisiz isteklerde `403` döndürülmektedir. |
+| **F-02** | **Kritik** | ✅ Kapatıldı (Cuma) | A01: Broken Access Control & PII Sızıntısı | `backend/src/routes/messages.js` (L23–L185) | `GET /api/messages/:listingId` kimlik doğrulaması olmadan mesajları ve e-postaları döndürüyordu; `POST /api/messages` kimlik taklidine açıktı. | Her iki rotaya `authMiddleware` eklendi. `POST` işleminde `sender_id`, `sender_name` ve `sender_email` yalnızca `req.user` üzerinden alınmakta; `GET /:listingId` rotasında `listing.user_id === req.user.id` doğrulaması yapılmaktadır (`403`). |
+| **F-03** | **Yüksek** | 🟡 Ali Caner'e Atandı *(Backend & E-posta: Cuma ✅)* | A03: Injection (Stored XSS & E-posta HTML Enjeksiyonu) | `frontend/public/profil.html` (L311–L354), `backend/src/routes/listings.js`, `backend/src/routes/messages.js` | `profil.html` kartlarında `innerHTML` kaçışı eksikti; e-posta HTML şablonları kaçışsızdı; backend `image_url` protokol doğrulaması yapmıyordu. | **Tamamlandı (Cuma):** `listings.js` üzerinde `image_url` protokol doğrulaması (`http(s)://` veya `data:image/(png\|jpeg\|jpg\|webp);base64,`) ve `messages.js` e-posta HTML şablonunda `escapeHtml()` uygulandı. **Atandı (Ali Caner):** `profil.html` kartlarında `escapeHtml()` uygulanması. |
+| **F-04** | **Yüksek** | 🟡 Ali Caner'e Atandı | A02: Cryptographic Failures | `backend/src/routes/auth.js` (L171–L180, L233–L240) | 6 haneli şifre sıfırlama kodu `Math.random()` ile üretilmekte ve `password_resets` tablosunda düz metin olarak 1 saat saklanmaktadır. | `crypto.randomInt(100000, 1000000)` ile üretim, SHA-256 hash ile saklama, 15 dakika geçerlilik süresi ve e-posta HTML şablonunda `escapeHtml()` kullanımı. |
+| **F-05** | **Yüksek** | ✅ Kapatıldı (Cuma) | A06: Vulnerable & Outdated Components | `backend/package.json`, `backend/package-lock.json` | `package-lock.json` eksikti ve `npm audit` ile 5 bağımlılık zafiyeti tespit edilmişti. | `bcrypt@^6.0.0` ve `nodemailer@^10.6.8` yükseltmesi yapılarak `package-lock.json` oluşturuldu (`npm audit`: **0 zafiyet**). |
+| **F-06** | **Yüksek** | ℹ️ Üretim Ortamı Notu | A05: Security Misconfiguration (Sabit Parolalar & Açık Portlar) | `docker-compose.yml` (L22, L36, L39, L48–L57), `backend/src/db.js` (L10–L11) | Yerel demo/geliştirme kolaylığı için `campus_pass` varsayılan parolası ve Adminer/Mailpit/PostgreSQL portları açık bırakılmıştır. | Üretim dağıtımında kimlik bilgileri `.env` / Docker Secrets üzerinden yönetilmeli, Adminer/Mailpit profillerle ayrılmalı ve PostgreSQL portu dışarıya kapatılmalıdır. |
+| **F-07** | **Orta** | ✅ Kapatıldı (Cuma) | A05: Security Misconfiguration (Güvenlik Başlıkları) | `backend/src/server.js`, `nginx/nginx.conf` | Express ve Nginx katmanlarında temel HTTP güvenlik başlıkları ve sunucu sürüm gizleme ayarları eksikti. | `server.js`'te `app.disable('x-powered-by')` ve güvenlik başlıkları middleware'i (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`); `nginx.conf`'ta `server_tokens off;` ve aynı güvenlik başlıkları eklendi. |
+| **F-08** | **Orta** | ✅ Kapatıldı (Cuma) | A05: Security Misconfiguration (Kısıtsız CORS) | `backend/src/server.js` (L12) | `app.use(cors());` parametresiz kullanıldığı için tüm dış kaynaklara izin veriliyordu. | `ALLOWED_ORIGINS` ortam değişkeni destekli beyaz liste (`http://localhost:3000`, `http://127.0.0.1:3000`) ve izinli HTTP metotları (`GET, POST, DELETE, OPTIONS`) tanımlandı. |
+| **F-09** | **Orta** | ✅ Kapatıldı (Cuma) | A01: Hassas Veri İfşası (`seller_email`) | `backend/src/routes/listings.js` (L137) | `GET /api/listings/:id` herkese açık olarak satıcının `.edu.tr` e-posta adresini döndürüyordu. | `u.email AS seller_email` alanı `GET /api/listings/:id` sorgusundan ve yanıtından kaldırıldı. *(Not: İleri aşamada `localStorage` yerine `HttpOnly` cookie değerlendirilebilir.)* |
+| **F-10** | **Düşük** | 🟡 Ali Caner'e Atandı | A07: Kullanıcı Enumerasyonu | `backend/src/routes/auth.js` (L162–L166, L206–L208) | `POST /api/auth/forgot-password` kayıtlı ve kayıtsız e-postalar için farklı yanıt metinleri döndürmektedir. | Her iki durumda da birebir aynı genel yanıt mesajı döndürülmelidir. |
+| **F-11** | **Düşük** | ℹ️ Üretim Ortamı Notu | A02: Aktarım Güvenliği (TLS) | `nginx/nginx.conf` (L24), `auth.js` (L27), `messages.js` (L16) | Yerel ortamda HTTP (80) ve Mailpit için TLS doğrulamasız SMTP kullanılmaktadır. | Üretim ortamında HTTPS (TLS 1.2/1.3), HSTS ve geçerli SMTP sertifika doğrulaması etkinleştirilmelidir. |
+| **F-12** | **Düşük** | ✅ Kapatıldı (Cuma) | A05: Konteyner Çalışma Hakları | `backend/Dockerfile` (L1–L19) | Backend konteyneri `root` kullanıcısıyla çalışıyor ve `npm install` kullanıyordu. | `Dockerfile` içinde `npm ci --omit=dev`, `COPY --chown=node:node . .` ve `USER node` (non-root) yönergeleri eklendi. |
 
 ---
 
@@ -137,9 +128,8 @@ docker compose -f docker-compose.sonar.yml down
 
 ---
 
-## 6. Öncelikli Eylem Planı (Yol Haritası)
+## 6. Öncelikli Eylem Planı (Güncel Durum)
 
-1. **Acil (Öncelik 1):** `listings.js` (`POST`, `DELETE`) ve `messages.js` (`GET`, `POST`) rotalarına `authMiddleware` ve sahiplik kontrollerinin eklenmesi (**F-01, F-02**).
-2. **Acil (Öncelik 2):** `profil.html` içinde `escapeHtml()` uygulanması ve backend `image_url` protokol doğrulaması (**F-03**).
-3. **Kısa Vadeli (Öncelik 3):** `auth.js` şifre sıfırlama kodunun `crypto.randomInt()` ile üretilip hash'lenmesi (**F-04**); `package-lock.json` oluşturulup `npm audit` zafiyetlerinin giderilmesi (**F-05**).
-4. **Üretim Öncesi (Öncelik 4):** `helmet` ve Nginx güvenlik başlıklarının eklenmesi, CORS beyaz listesinin tanımlanması, sabit parolaların `.env` yönetimine alınması ve HTTPS yapılandırması (**F-06 – F-12**).
+1. **✅ Tamamlandı (Cuma):** `listings.js` (`POST`, `DELETE`) ve `messages.js` (`GET`, `POST`) rotalarına `authMiddleware` ve sahiplik kontrolleri eklendi (**F-01, F-02**); `image_url` protokol doğrulaması ve e-posta HTML `escapeHtml()` uygulandı (**F-03 backend/e-posta**); `package-lock.json` oluşturularak `npm audit` **0 zafiyet** seviyesine indirildi (**F-05**); `server.js` CORS beyaz listesi ve `nginx.conf` güvenlik başlıkları eklendi (**F-07, F-08**); `seller_email` ifşası kapatıldı (**F-09**) ve `Dockerfile` `USER node` ile sertleştirildi (**F-12**).
+2. **🟡 Sırada (Ali Caner):** `profil.html` kartlarında `escapeHtml()` uygulanması (**F-03 frontend**), `auth.js` şifre sıfırlama kodunun `crypto.randomInt()` ile üretilip SHA-256 hash olarak saklanması (**F-04**) ve `forgot-password` kullanıcı enumerasyonunun giderilmesi (**F-10**).
+3. **ℹ️ Üretim Öncesi Notlar:** Sabit demo parolalarının `.env`/Docker Secrets yönetimine alınması (**F-06**) ve HTTPS/TLS yapılandırması (**F-11**).

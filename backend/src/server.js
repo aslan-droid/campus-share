@@ -5,11 +5,35 @@ require('dotenv').config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Express sunucu bilgisini gizle (F-07)
+app.disable('x-powered-by');
+
 // Nginx ve ters proxy arkasında doğru istemci IP'sini almak için
 app.set('trust proxy', 1);
 
-// Middleware
-app.use(cors());
+// Temel HTTP güvenlik başlıkları (F-07)
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
+// CORS beyaz liste yapılandırması (F-08)
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'http://localhost:3000,http://127.0.0.1:3000')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error('CORS politikası gereği bu kaynaktan gelen isteğe izin verilmiyor.'));
+  },
+  methods: ['GET', 'POST', 'DELETE', 'OPTIONS']
+}));
 
 // Cihazdan yüklenen Base64 görseller için gövde boyutu sınırı artırıldı (Hafta 3)
 app.use(express.json({ limit: '10mb' }));

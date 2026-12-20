@@ -1,7 +1,11 @@
 const express = require('express');
 const pool = require('../db');
+const authMiddleware = require('../middleware/auth');
 
 const router = express.Router();
+
+// Görsel URL protokol doğrulaması (F-03: javascript: vb. şemaları engelle)
+const SAFE_IMAGE_URL_REGEX = /^(https?:\/\/|data:image\/(png|jpeg|jpg|webp);base64,)/i;
 
 // ──────────────────────────────────────
 // GET /api/listings — İlanları getir (Kategori filtresi ve Sayfalama - Hafta 4)
@@ -134,7 +138,7 @@ router.get('/:id', async (req, res) => {
     }
 
     const result = await pool.query(
-      `SELECT l.*, u.full_name AS seller_name, u.email AS seller_email
+      `SELECT l.*, u.full_name AS seller_name
        FROM listings l
        JOIN users u ON u.id = l.user_id
        WHERE l.id = $1`,
@@ -153,20 +157,29 @@ router.get('/:id', async (req, res) => {
 });
 
 // ──────────────────────────────────────
-// POST /api/listings — Yeni ilan ekle
+// POST /api/listings — Yeni ilan ekle (Kimlik doğrulama zorunlu - F-01)
 // Cihazdan yüklenen görsel (Base64 data URL) veya URL desteği (Hafta 3)
 // ──────────────────────────────────────
-router.post('/', async (req, res) => {
+router.post('/', authMiddleware, async (req, res) => {
   try {
-    const { user_id, title, description, price, category, image_url, image } = req.body || {};
+    const { title, description, price, category, image_url, image } = req.body || {};
+    const userId = req.user.id;
 
     // Görsel değeri: image_url veya image alanından gelebilir (Base64 veya URL)
-    const finalImage = image_url || image || null;
+    const rawImage = image_url || image || null;
+    const finalImage = typeof rawImage === 'string' ? rawImage.trim() || null : null;
 
     // Zorunlu alan kontrolü
-    if (!user_id || !title || price === undefined || !category) {
+    if (!title || !String(title).trim() || price === undefined || !category) {
       return res.status(400).json({
-        error: 'user_id, title, price ve category alanları zorunludur.'
+        error: 'title, price ve category alanları zorunludur.'
+      });
+    }
+
+    // Görsel protokol doğrulaması (F-03)
+    if (finalImage && !SAFE_IMAGE_URL_REGEX.test(finalImage)) {
+      return res.status(400).json({
+        error: 'Geçersiz görsel adresi. Yalnızca http(s):// veya PNG/JPEG/WEBP Base64 veri URL\'si kabul edilir.'
       });
     }
 
@@ -187,7 +200,7 @@ router.post('/', async (req, res) => {
       `INSERT INTO listings (user_id, title, description, price, category, image_url)
        VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING *`,
-      [user_id, title.trim(), description ? description.trim() : null, price, category, finalImage]
+      [userId, String(title).trim(), description ? String(description).trim() : null, price, category, finalImage]
     );
 
     return res.status(201).json({
@@ -207,9 +220,9 @@ router.post('/', async (req, res) => {
 });
 
 // ──────────────────────────────────────
-// DELETE /api/listings/:id — İlan sil
+// DELETE /api/listings/:id — İlan sil (Kimlik doğrulama & Sahiplik kontrolü - F-01)
 // ──────────────────────────────────────
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', authMiddleware, async (req, res) => {
   try {
     const { id } = req.params;
 
@@ -218,12 +231,16 @@ router.delete('/:id', async (req, res) => {
     }
 
     const result = await pool.query(
-      'DELETE FROM listings WHERE id = $1 RETURNING id, title',
-      [id]
+      'DELETE FROM listings WHERE id = $1 AND user_id = $2 RETURNING id, title',
+      [id, req.user.id]
     );
 
     if (result.rows.length === 0) {
-      return res.status(404).json({ error: 'Silinecek ilan bulunamadı.' });
+      const existing = await pool.query('SELECT id FROM listings WHERE id = $1', [id]);
+      if (existing.rows.length === 0) {
+        return res.status(404).json({ error: 'Silinecek ilan bulunamadı.' });
+      }
+      return res.status(403).json({ error: 'Bu ilanı silme yetkiniz yok.' });
     }
 
     return res.status(200).json({

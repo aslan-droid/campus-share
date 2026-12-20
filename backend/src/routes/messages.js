@@ -1,8 +1,20 @@
 const express = require('express');
 const nodemailer = require('nodemailer');
 const pool = require('../db');
+const authMiddleware = require('../middleware/auth');
 
 const router = express.Router();
+
+// E-posta HTML şablonları için kaçış yardımcısı (F-03)
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
 
 // ──────────────────────────────────────
 // Mailpit SMTP Taşıyıcısı (Hafta 3)
@@ -18,56 +30,27 @@ const transporter = nodemailer.createTransport({
 });
 
 // ──────────────────────────────────────
-// POST /api/messages — Mesaj kaydet ve satıcıya e-posta gönder
+// POST /api/messages — Mesaj kaydet ve satıcıya e-posta gönder (Kimlik doğrulama zorunlu - F-02)
 // ──────────────────────────────────────
-router.post('/', async (req, res) => {
+router.post('/', authMiddleware, async (req, res) => {
   try {
-    let { listing_id, sender_id, sender_name, sender_email, body } = req.body || {};
+    const { listing_id, body } = req.body || {};
 
-    // Eğer oturum token'ı ile gelinmişse ve sender bilgisi eksikse sessions'tan tamamlamayı dene
-    const authHeader = req.headers['authorization'] || req.headers['Authorization'];
-    if (authHeader && authHeader.startsWith('Bearer ')) {
-      const token = authHeader.split(' ')[1];
-      try {
-        const sessionResult = await pool.query(
-          `SELECT u.id, u.full_name, u.email
-           FROM sessions s
-           JOIN users u ON u.id = s.user_id
-           WHERE s.token = $1 AND s.expires_at > NOW()`,
-          [token]
-        );
-        if (sessionResult.rows.length > 0) {
-          const user = sessionResult.rows[0];
-          sender_id = sender_id || user.id;
-          sender_name = sender_name || user.full_name;
-          sender_email = sender_email || user.email;
-        }
-      } catch (authErr) {
-        console.warn('Mesaj gönderiminde oturum kontrolü atlandı:', authErr.message);
-      }
-    }
+    // Gönderen bilgileri yalnızca doğrulanmış oturumdan alınır (spoofing engeli - F-02)
+    const sender_id = req.user.id;
+    const sender_name = (req.user.full_name || '').trim();
+    const sender_email = (req.user.email || '').trim().toLowerCase();
 
     // Doğrulamalar
-    if (!listing_id) {
-      return res.status(400).json({ error: 'İlan ID (listing_id) zorunludur.' });
+    if (!listing_id || isNaN(listing_id)) {
+      return res.status(400).json({ error: 'Geçerli bir ilan ID (listing_id) zorunludur.' });
     }
 
-    if (!sender_name || !sender_name.trim()) {
-      return res.status(400).json({ error: 'Ad Soyad (sender_name) alanı zorunludur.' });
-    }
-
-    if (!sender_email || !sender_email.trim()) {
-      return res.status(400).json({ error: 'E-posta (sender_email) alanı zorunludur.' });
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(sender_email.trim())) {
-      return res.status(400).json({ error: 'Geçerli bir e-posta adresi giriniz.' });
-    }
-
-    if (!body || !body.trim()) {
+    if (!body || !String(body).trim()) {
       return res.status(400).json({ error: 'Mesaj metni (body) boş bırakılamaz.' });
     }
+
+    const cleanBody = String(body).trim();
 
     // İlan ve satıcı bilgilerini veritabanından çek
     const listingQuery = `
@@ -92,10 +75,10 @@ router.post('/', async (req, res) => {
     `;
     const messageResult = await pool.query(insertMessageQuery, [
       listing.id,
-      sender_id || null,
-      sender_name.trim(),
-      sender_email.trim().toLowerCase(),
-      body.trim()
+      sender_id,
+      sender_name,
+      sender_email,
+      cleanBody
     ]);
 
     const savedMessage = messageResult.rows[0];
@@ -105,23 +88,29 @@ router.post('/', async (req, res) => {
     let emailError = null;
 
     try {
+      const safeSellerName = escapeHtml(listing.seller_name);
+      const safeTitle = escapeHtml(listing.title);
+      const safeSenderName = escapeHtml(sender_name);
+      const safeSenderEmail = escapeHtml(sender_email);
+      const safeBody = escapeHtml(cleanBody);
+
       const mailOptions = {
         from: '"CampusShare" <no-reply@campusshare.edu.tr>',
         to: listing.seller_email,
-        replyTo: sender_email.trim(),
+        replyTo: sender_email,
         subject: `[CampusShare] "${listing.title}" İlanınız İçin Yeni Bir Mesaj Var!`,
-        text: `Merhaba ${listing.seller_name},\n\n"${listing.title}" başlıklı ilanınız için yeni bir mesaj aldınız.\n\nGönderen: ${sender_name.trim()} (${sender_email.trim()})\nMesaj:\n${body.trim()}\n\nBu mesaja yanıt vermek için doğrudan bu e-postayı yanıtlayabilirsiniz.\n\nİyi günler,\nCampusShare Ekibi`,
+        text: `Merhaba ${listing.seller_name},\n\n"${listing.title}" başlıklı ilanınız için yeni bir mesaj aldınız.\n\nGönderen: ${sender_name} (${sender_email})\nMesaj:\n${cleanBody}\n\nBu mesaja yanıt vermek için doğrudan bu e-postayı yanıtlayabilirsiniz.\n\nİyi günler,\nCampusShare Ekibi`,
         html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 8px;">
             <div style="text-align: center; margin-bottom: 20px;">
               <h2 style="color: #4f46e5; margin: 0;">🎓 CampusShare</h2>
               <p style="color: #6b7280; font-size: 14px; margin-top: 4px;">Kampüs İçi Paylaşım Platformu</p>
             </div>
-            <p>Merhaba <strong>${listing.seller_name}</strong>,</p>
-            <p><strong>"${listing.title}"</strong> başlıklı ilanınız için yeni bir mesaj aldınız:</p>
+            <p>Merhaba <strong>${safeSellerName}</strong>,</p>
+            <p><strong>"${safeTitle}"</strong> başlıklı ilanınız için yeni bir mesaj aldınız:</p>
             <div style="background-color: #f8fafc; border-left: 4px solid #4f46e5; padding: 16px; border-radius: 6px; margin: 20px 0;">
-              <p style="margin: 0 0 8px 0; font-size: 14px;"><strong>Gönderen:</strong> ${sender_name.trim()} (<a href="mailto:${sender_email.trim()}" style="color: #4f46e5;">${sender_email.trim()}</a>)</p>
-              <p style="margin: 0; font-size: 15px; color: #1f2937; white-space: pre-wrap;">${body.trim()}</p>
+              <p style="margin: 0 0 8px 0; font-size: 14px;"><strong>Gönderen:</strong> ${safeSenderName} (<a href="mailto:${safeSenderEmail}" style="color: #4f46e5;">${safeSenderEmail}</a>)</p>
+              <p style="margin: 0; font-size: 15px; color: #1f2937; white-space: pre-wrap;">${safeBody}</p>
             </div>
             <p style="font-size: 13px; color: #6b7280;">Bu mesaja yanıt vermek için doğrudan bu e-postayı yanıtlayabilir veya gönderenle iletişime geçebilirsiniz.</p>
             <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;" />
@@ -151,9 +140,9 @@ router.post('/', async (req, res) => {
 });
 
 // ──────────────────────────────────────
-// GET /api/messages/:listingId — İlana ait mesajları getir
+// GET /api/messages/:listingId — İlana ait mesajları getir (Yalnızca ilan sahibi - F-02)
 // ──────────────────────────────────────
-router.get('/:listingId', async (req, res) => {
+router.get('/:listingId', authMiddleware, async (req, res) => {
   try {
     const { listingId } = req.params;
 
@@ -161,10 +150,17 @@ router.get('/:listingId', async (req, res) => {
       return res.status(400).json({ error: 'Geçerli bir ilan ID belirtilmelidir.' });
     }
 
-    // İlanın varlığını kontrol et
-    const listingCheck = await pool.query('SELECT id, title FROM listings WHERE id = $1', [listingId]);
+    // İlanın varlığını ve sahipliğini kontrol et
+    const listingCheck = await pool.query(
+      'SELECT id, title, user_id FROM listings WHERE id = $1',
+      [listingId]
+    );
     if (listingCheck.rows.length === 0) {
       return res.status(404).json({ error: 'İlan bulunamadı.' });
+    }
+
+    if (Number(listingCheck.rows[0].user_id) !== Number(req.user.id)) {
+      return res.status(403).json({ error: 'Bu ilana ait mesajları görüntüleme yetkiniz yok.' });
     }
 
     const messagesQuery = `

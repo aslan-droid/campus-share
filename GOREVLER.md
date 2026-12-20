@@ -583,6 +583,34 @@ db/init.sql
 
 ---
 
+### 🛡️ Güvenlik Açıkları Görev Paylaşımı (Cuma & Ali Caner)
+
+> **Referans:** Tüm bulguların ayrıntılı satır numaraları, risk değerlendirmeleri ve önerilen düzeltmeleri [`docs/guvenlik-raporu.md`](docs/guvenlik-raporu.md) dosyasında belgelenmiştir.
+
+#### 🔵 Cuma (Tamamlandı — Backend API, Bağımlılık & Altyapı Güvenliği)
+- **F-01 (`backend/src/routes/listings.js`):** `POST /` ve `DELETE /:id` rotalarında `authMiddleware` zorunluluğu, `user_id` değerinin yalnızca `req.user.id`'den alınması, silme işleminde sahiplik (IDOR) kontrolü ve `image_url` protokol doğrulaması (F-03 backend).
+- **F-02 (`backend/src/routes/messages.js`):** `POST /` ve `GET /:listingId` rotalarında `authMiddleware` zorunluluğu, gönderici bilgilerinin `req.user`'dan alınması, mesaj listelemede ilan sahipliği kontrolü (`403`) ve e-posta HTML şablonunda `escapeHtml()` uygulaması (F-03 e-posta).
+- **F-05 (`backend/package.json`, `backend/package-lock.json`):** Kilit dosyasının (`package-lock.json`) oluşturulması ve `npm audit` bağımlılık zafiyetlerinin giderilmesi.
+- **F-07 / F-08 (`backend/src/server.js`, `nginx/nginx.conf`):** CORS beyaz liste (`ALLOWED_ORIGINS`) kısıtlaması, `X-Powered-By` ve `server_tokens` kapatılması, `X-Content-Type-Options`, `X-Frame-Options` ve `Referrer-Policy` güvenlik başlıkları.
+- **F-09 (`backend/src/routes/listings.js`):** `GET /api/listings/:id` yanıtından `seller_email` alanının çıkarılarak satıcı e-posta ifşasının önlenmesi.
+- **F-12 (`backend/Dockerfile`):** Konteynerin `root` yerine yetkisiz `USER node` kullanıcısıyla ve `npm ci --omit=dev` ile çalıştırılması.
+
+#### 🟡 Ali Caner (Atandı — Auth & Frontend XSS Güvenliği)
+1. **F-03 (`frontend/public/profil.html`):** İlan kartlarında dinamik olarak basılan kullanıcı verilerinde `escapeHtml()` uygulayarak Stored XSS açığını kapatmak.
+2. **F-04 (`backend/src/routes/auth.js`):** Şifre sıfırlama kodunu `Math.random()` yerine kriptografik `crypto.randomInt(100000, 1000000)` ile üretip veritabanında SHA-256 hash olarak saklamak, geçerlilik süresini 15 dakikaya düşürmek ve sıfırlama e-postası HTML şablonunda `escapeHtml()` kullanmak.
+3. **F-10 (`backend/src/routes/auth.js`):** `POST /api/auth/forgot-password` yanıtını kayıtlı ve kayıtsız e-posta adresleri için birebir aynı hale getirerek kullanıcı enumerasyonunu (account enumeration) önlemek.
+
+> **Not:** Kesin satır referansları ve teknik ayrıntılar için [`docs/guvenlik-raporu.md`](docs/guvenlik-raporu.md) belgesine bakınız.
+
+**✅ Ali Caner'in Güvenlik Görevinde Erişebileceği Dosyalar:**
+```
+frontend/public/profil.html
+backend/src/routes/auth.js
+docs/raporlar/alicaner.md
+```
+
+---
+
 ## 📊 Genel Dosya Sahipliği Özeti
 
 | Dosya / Klasör | Cuma | Arda | Ali Caner | Gamze | Fatih |
