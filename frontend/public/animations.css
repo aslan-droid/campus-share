@@ -1,0 +1,201 @@
+/* ==========================================================================
+   CampusShare — Shared UI Animations & Scroll-Reveal Stylesheet
+   Vanilla CSS only (paired with Tailwind CSS CDN)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Scroll-Reveal Base & Directional Sliding Classes
+   -------------------------------------------------------------------------- */
+.reveal {
+  opacity: 0;
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-up {
+  transform: translate3d(0, 24px, 0);
+}
+
+.reveal-left {
+  transform: translate3d(-28px, 0, 0);
+}
+
+.reveal-right {
+  transform: translate3d(28px, 0, 0);
+}
+
+.reveal-scale {
+  transform: scale(0.95);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* --------------------------------------------------------------------------
+   2. Staggered Entrance Delays
+   -------------------------------------------------------------------------- */
+.stagger-1 { transition-delay: 50ms;  animation-delay: 50ms; }
+.stagger-2 { transition-delay: 110ms; animation-delay: 110ms; }
+.stagger-3 { transition-delay: 170ms; animation-delay: 170ms; }
+.stagger-4 { transition-delay: 230ms; animation-delay: 230ms; }
+.stagger-5 { transition-delay: 290ms; animation-delay: 290ms; }
+.stagger-6 { transition-delay: 350ms; animation-delay: 350ms; }
+
+/* --------------------------------------------------------------------------
+   3. Card Hover Lift & Subtle Glow
+   -------------------------------------------------------------------------- */
+.card-hover-lift {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease;
+}
+
+.reveal.card-hover-lift {
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease;
+}
+
+.card-hover-lift:hover,
+.reveal.card-hover-lift.is-visible:hover {
+  transform: translate3d(0, -5px, 0);
+  box-shadow:
+    0 14px 28px -8px rgba(79, 70, 229, 0.16),
+    0 6px 12px -4px rgba(15, 23, 42, 0.08);
+  border-color: rgba(165, 180, 252, 0.75);
+  transition-delay: 0ms;
+}
+
+/* --------------------------------------------------------------------------
+   4. Animated Gradient Background / Hero Shimmer
+   -------------------------------------------------------------------------- */
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-gradient {
+  background-size: 220% 220%;
+  animation: gradientShift 10s ease infinite;
+}
+
+/* --------------------------------------------------------------------------
+   5. Toast / Alert Slide-In & Tab / View Transitions
+   -------------------------------------------------------------------------- */
+@keyframes toastSlideIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.toast-slide-in {
+  animation: toastSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes tabSlideIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(16px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tabSlideInReverse {
+  0% {
+    opacity: 0;
+    transform: translate3d(-16px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.tab-slide-in {
+  animation: tabSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tab-slide-in-reverse {
+  animation: tabSlideInReverse 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* --------------------------------------------------------------------------
+   6. Smooth Card Removal Transition (Profile Delete)
+   -------------------------------------------------------------------------- */
+.card-removing {
+  opacity: 0 !important;
+  transform: scale(0.92) translate3d(0, 10px, 0) !important;
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition-delay: 0ms !important;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   7. Accessibility — Respect Reduced Motion Preferences
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal-up,
+  .reveal-left,
+  .reveal-right,
+  .reveal-scale,
+  .reveal.is-visible {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    transition-delay: 0ms !important;
+    will-change: auto !important;
+  }
+
+  .stagger-1,
+  .stagger-2,
+  .stagger-3,
+  .stagger-4,
+  .stagger-5,
+  .stagger-6 {
+    transition-delay: 0ms !important;
+    animation-delay: 0ms !important;
+  }
+
+  .card-hover-lift,
+  .card-hover-lift:hover,
+  .reveal.card-hover-lift.is-visible:hover {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .animate-gradient,
+  .toast-slide-in,
+  .tab-slide-in,
+  .tab-slide-in-reverse {
+    animation: none !important;
+  }
+
+  .card-removing {
+    transition: none !important;
+  }
+}

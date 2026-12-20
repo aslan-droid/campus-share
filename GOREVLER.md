@@ -522,23 +522,89 @@ frontend/public/ilanlar.html
 ```
 
 ---
+---
+
+## 📅 HAFTA 5 / Ek Tasarım & Kalite Görevi — Site Tasarımı Güncellemesi, Kayan Animasyonlar ve Güvenlik Denetimi
+
+> **Amaç:** 4 haftalık çekirdek geliştirme döngüsünün ardından kullanıcı deneyimini modern kayan animasyonlarla (scroll-reveal & sliding animations) güçlendirmek, SonarQube statik kod/güvenlik analizi altyapısını kurmak ve akademik teslim dokümantasyonunu tamamlamak.
+
+### 🟡 Ali Caner (Frontend Tasarım Güncellemesi & Kayan Animasyonlar)
+**Görevler:**
+- `frontend/public/animations.css` — Modern scroll-reveal, kayan giriş (slide-up, slide-left, slide-right), kademeli kart animasyonları (staggered card animations), yumuşak hover geçişleri ve `prefers-reduced-motion` erişilebilirlik desteği içeren ortak animasyon stil dosyasını oluştur
+- `IntersectionObserver` API tabanlı hafif (kütüphanesiz) görünürlük gözlemcisi ile sayfa kaydırıldıkça öğelerin akıcı şekilde görünmesini sağla
+- Animasyon katmanını tüm ön yüz sayfalarına (`index.html`, `ilanlar.html`, `detay.html`, `profil.html`) tutarlı biçimde entegre et; kart listelerinde kademeli (staggered) giriş efektleri uygula
+- Mobil ve masaüstü görünümde performans (GPU hızlandırmalı `transform`/`opacity`) ve düzen kayması (CLS) kontrolü yap
+
+**✅ Erişebileceği Dosyalar (Hafta 5 Ek Görev Kapsamında):**
+```
+frontend/public/animations.css        ← OLUŞTUR
+frontend/public/index.html            ← ANİMASYON ENTEGRASYONU
+frontend/public/ilanlar.html          ← ANİMASYON ENTEGRASYONU
+frontend/public/detay.html            ← ANİMASYON ENTEGRASYONU
+frontend/public/profil.html           ← ANİMASYON ENTEGRASYONU
+docs/raporlar/alicaner.md
+```
+
+**🚫 Dokunmayacağı Dosyalar:**
+```
+docker-compose.yml
+docker-compose.sonar.yml
+sonar-project.properties
+backend/src/
+db/init.sql
+```
+
+---
+
+### 🔵 Cuma (DevOps, SonarQube Güvenlik Denetimi & Dokümantasyon Koordinasyonu)
+**Görevler:**
+- `docker-compose.sonar.yml` ve `sonar-project.properties` dosyalarıyla Docker tabanlı SonarQube statik kod ve güvenlik analizi altyapısını kur
+- Proje genelinde güvenlik gözden geçirmesini koordine et ve bulguları/iyileştirmeleri `docs/guvenlik-raporu.md` dosyasında belgele
+- Git geçmişi ve haftalık ekip raporlarına dayalı akademik Ekip Katkı Raporu'nu (`docs/katki-raporu.md`) hazırla
+- `README.md` dosyasını sistem mimarisi, ER diyagramı, teknoloji gerekçeleri, SonarQube güvenlik bölümü ve şeffaf yapay zeka (Google Antigravity) beyanı ile final akademik sürüme yükselt
+- `GOREVLER.md` görev ve sahiplik tablosunu Hafta 5 ek görevlerini içerecek şekilde güncelle
+
+**✅ Erişebileceği Dosyalar (Hafta 5 Ek Görev Kapsamında):**
+```
+docker-compose.sonar.yml              ← OLUŞTUR
+sonar-project.properties              ← OLUŞTUR
+docs/guvenlik-raporu.md               ← OLUŞTUR
+docs/katki-raporu.md                  ← OLUŞTUR
+README.md
+GOREVLER.md
+docs/raporlar/cuma.md
+```
+
+**🚫 Dokunmayacağı Dosyalar:**
+```
+frontend/public/
+db/init.sql
+```
+
+---
 
 ## 📊 Genel Dosya Sahipliği Özeti
 
 | Dosya / Klasör | Cuma | Arda | Ali Caner | Gamze | Fatih |
 |---|:---:|:---:|:---:|:---:|:---:|
 | `docker-compose.yml` | ✅ | 🚫 | 🚫 | 🚫 | 🚫 |
+| `docker-compose.sonar.yml` / `sonar-project.properties` | ✅ | 🚫 | 🚫 | 🚫 | 🚫 |
 | `.gitignore` / `.env.example` | ✅ | 🚫 | 🚫 | 🚫 | 🚫 |
-| `README.md` | ✅ | 🚫 | 🚫 | 🚫 | 🚫 |
-| `backend/src/server.js` | 🚫 | ✅ | 🚫 | 🚫 | 🚫 |
+| `.github/workflows/ci.yml` | ✅ | 🚫 | 🚫 | 🚫 | 🚫 |
+| `nginx/nginx.conf` | ✅ | 🚫 | 🚫 | 🚫 | 🚫 |
+| `README.md` / `GOREVLER.md` | ✅ | 🚫 | 🚫 | 🚫 | 🚫 |
+| `docs/guvenlik-raporu.md` / `docs/katki-raporu.md` | ✅ | 🚫 | 🚫 | 🚫 | 🚫 |
+| `docs/api.md` | 🚫 | ✅ | 🚫 | 🚫 | 🚫 |
+| `backend/src/server.js` / `backend/src/db.js` | 🚫 | ✅ | 🚫 | 🚫 | 🚫 |
 | `backend/src/routes/listings.js` | 🚫 | ✅ | 🚫 | 🚫 | 🚫 |
-| `backend/src/routes/auth.js` | 🚫 | 🚫 | ✅ | 🚫 | 🚫 |
 | `backend/src/routes/messages.js` | 🚫 | ✅ | 🚫 | 🚫 | 🚫 |
+| `backend/src/middleware/rateLimiter.js` | 🚫 | ✅ | 🚫 | 🚫 | 🚫 |
+| `backend/src/routes/auth.js` | 🚫 | 🚫 | ✅ | 🚫 | 🚫 |
 | `backend/src/middleware/auth.js` | 🚫 | 🚫 | ✅ | 🚫 | 🚫 |
 | `db/init.sql` | 🚫 | 🚫 | ✅ | 🚫 | 🚫 |
 | `frontend/public/index.html` | 🚫 | 🚫 | ✅ | 🚫 | 🚫 |
-| `frontend/public/ilanlar.html` | 🚫 | 🚫 | 🚫 | ✅ | 🚫 |
-| `frontend/public/detay.html` | 🚫 | 🚫 | 🚫 | 🚫 | ✅ |
 | `frontend/public/profil.html` | 🚫 | 🚫 | ✅ | 🚫 | 🚫 |
-| `nginx/nginx.conf` | ✅ | 🚫 | 🚫 | 🚫 | 🚫 |
+| `frontend/public/animations.css` *(Hafta 5)* | 🚫 | 🚫 | ✅ | 🚫 | 🚫 |
+| `frontend/public/ilanlar.html` | 🚫 | 🚫 | 🟡 *(Hafta 5 animasyon)* | ✅ | 🚫 |
+| `frontend/public/detay.html` | 🚫 | 🚫 | 🟡 *(Hafta 5 animasyon)* | 🚫 | ✅ |
 | `docs/raporlar/<isim>.md` | ✅ | ✅ | ✅ | ✅ | ✅ |

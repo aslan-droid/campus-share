@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CampusShare — İlan Vitrini</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="animations.css" />
 </head>
 <body class="bg-gray-50 min-h-screen font-sans flex flex-col text-gray-800 antialiased">
 
@@ -36,15 +37,15 @@
   <!-- ══════════════════════════════════════════
        HERO / BAŞLIK ALANI
   ═══════════════════════════════════════════ -->
-  <header class="bg-gradient-to-r from-indigo-600 to-blue-600 text-white py-7 sm:py-10 shadow-inner">
+  <header class="bg-gradient-to-r from-indigo-600 via-blue-600 to-violet-600 animate-gradient text-white py-7 sm:py-10 shadow-inner">
     <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <div class="min-w-0">
+      <div class="min-w-0 reveal reveal-left">
         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Kampüs İlan Vitrini</h1>
         <p class="text-indigo-100 text-xs sm:text-sm mt-1">
           Öğrencilerden öğrencilere ders kitabı, elektronik, kıyafet ve kampüs eşyaları
         </p>
       </div>
-      <div class="flex flex-wrap items-center gap-2 sm:gap-3 self-start md:self-auto">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3 self-start md:self-auto reveal reveal-right stagger-1">
         <div id="aktif-kullanici-rozet" class="hidden text-xs bg-white/10 border border-white/20 px-3.5 py-1.5 sm:py-2 rounded-full max-w-full truncate">
           👋 Merhaba, <strong id="kullanici-adi-metin" class="font-bold">Öğrenci</strong>
         </div>
@@ -64,7 +65,7 @@
          ARAMA ÇUBUĞU VE KATEGORİ FİLTRE BUTONLARI
          (URL query param destekli: ?kategori=Kitap)
     ═══════════════════════════════════════════ -->
-    <section aria-label="Arama ve Kategori Filtreleri" class="bg-white rounded-2xl shadow-sm p-4 sm:p-5 border border-gray-100 space-y-4">
+    <section aria-label="Arama ve Kategori Filtreleri" class="bg-white rounded-2xl shadow-sm p-4 sm:p-5 border border-gray-100 space-y-4 reveal reveal-up">
 
       <!-- Arama Çubuğu -->
       <div class="relative">
@@ -145,7 +146,7 @@
     <!-- ══════════════════════════════════════════
          HATA DURUMU MESAJI
     ═══════════════════════════════════════════ -->
-    <div id="error-box" class="hidden bg-red-50 border border-red-200 rounded-2xl p-6 text-center space-y-3" role="alert">
+    <div id="error-box" class="hidden bg-red-50 border border-red-200 rounded-2xl p-6 text-center space-y-3 toast-slide-in" role="alert">
       <p id="error-text" class="text-red-700 text-sm font-medium">
         İlanlar yüklenirken bir hata oluştu.
       </p>
@@ -161,7 +162,7 @@
     <!-- ══════════════════════════════════════════
          BOŞ İLAN LİSTESİ DURUMU
     ═══════════════════════════════════════════ -->
-    <div id="empty-state" class="hidden bg-white border border-gray-100 rounded-2xl shadow-sm p-8 sm:p-12 text-center space-y-4">
+    <div id="empty-state" class="hidden bg-white border border-gray-100 rounded-2xl shadow-sm p-8 sm:p-12 text-center space-y-4 reveal reveal-scale">
       <div class="text-5xl">📭</div>
       <h2 id="empty-state-title" class="text-lg sm:text-xl font-bold text-gray-800">
         Aradığınız kriterlere uygun ilan bulunamadı
@@ -201,7 +202,7 @@
     <nav
       id="pagination-container"
       aria-label="İlan Sayfalama"
-      class="hidden bg-white rounded-2xl shadow-sm border border-gray-100 p-4 flex flex-col sm:flex-row items-center justify-between gap-4"
+      class="hidden bg-white rounded-2xl shadow-sm border border-gray-100 p-4 flex flex-col sm:flex-row items-center justify-between gap-4 reveal reveal-up"
     >
       <!-- Sol: Gösterim aralığı ve sayfa başına ilan seçimi -->
       <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-xs sm:text-sm text-gray-600">
@@ -468,8 +469,30 @@
       }
     }
 
+    // ─── SCROLL-REVEAL OBSERVER ───
+    let revealObserver = null;
+    if ('IntersectionObserver' in window) {
+      revealObserver = new IntersectionObserver((entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
+    }
+
+    function observeReveals(root = document) {
+      const elements = root.querySelectorAll('.reveal:not(.is-visible)');
+      if (!revealObserver) {
+        elements.forEach((el) => el.classList.add('is-visible'));
+        return;
+      }
+      elements.forEach((el) => revealObserver.observe(el));
+    }
+
     // ─── 2. İLAN KARTI ŞABLONU ───
-    function createListingCard(ilan) {
+    function createListingCard(ilan, idx = 0) {
       const kategori = ilan.category || 'Diğer';
       const stil = kategoriRenkleri[kategori] || kategoriRenkleri['Diğer'];
       const gorsel = ilan.image_url && ilan.image_url.trim() !== ''
@@ -483,11 +506,12 @@
       const detayUrl = ilan.id !== undefined && ilan.id !== null
         ? `detay.html?id=${encodeURIComponent(ilan.id)}`
         : 'detay.html';
+      const staggerClass = `stagger-${(idx % 6) + 1}`;
 
       return `
         <article
           data-category="${escapeHtml(kategori)}"
-          class="ilan-karti group bg-white rounded-2xl shadow-sm hover:shadow-md transition-all border border-gray-100 overflow-hidden flex flex-col"
+          class="ilan-karti group bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col reveal reveal-up card-hover-lift ${staggerClass}"
         >
           <div class="relative bg-gray-100 h-48 sm:h-52 overflow-hidden">
             <img
@@ -591,6 +615,8 @@
         emptyStateDesc.textContent = 'Kampüs vitrininde şu an aktif bir ilan yok. İlk ilanı paylaşarak vitrini başlatabilirsiniz!';
       }
       emptyState.classList.remove('hidden');
+      observeReveals(emptyState.parentElement || document);
+      requestAnimationFrame(() => emptyState.classList.add('is-visible'));
     }
 
     function kartlariEkranaBas(ilanlar, sayfa, topSayfa, topKayit, arananKelime = '') {
@@ -602,8 +628,21 @@
       }
 
       emptyState.classList.add('hidden');
-      ilanlarGrid.innerHTML = ilanlar.map(createListingCard).join('');
+      ilanlarGrid.innerHTML = ilanlar.map((ilan, idx) => createListingCard(ilan, idx)).join('');
       sayfalamayiGuncelle(sayfa, topSayfa, topKayit, ilanlar.length);
+
+      observeReveals(ilanlarGrid);
+      if (!paginationContainer.classList.contains('hidden')) {
+        observeReveals(paginationContainer.parentElement || document);
+      }
+      requestAnimationFrame(() => {
+        ilanlarGrid.querySelectorAll('.reveal').forEach((card) => {
+          const rect = card.getBoundingClientRect();
+          if (rect.top < window.innerHeight + 40) {
+            card.classList.add('is-visible');
+          }
+        });
+      });
     }
 
     // Arama çubuğuna yazıldığında (tüm sayfalarda tutarlı arama + sayfalama)
@@ -856,6 +895,7 @@
 
     // Sayfa yüklendiğinde URL'deki ?kategori= ve ?page= parametrelerini okuyup ilanları çek
     document.addEventListener('DOMContentLoaded', () => {
+      observeReveals(document);
       urlDurumunuOku();
       ilanlariGetir(aktifKategori, aktifSayfa, false);
     });
