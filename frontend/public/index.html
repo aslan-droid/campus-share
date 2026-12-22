@@ -7,118 +7,137 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="animations.css">
 </head>
-<body class="min-h-screen bg-gradient-to-br from-indigo-100 via-blue-50 to-violet-100 animate-gradient flex items-center justify-center p-4">
-  <main class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 reveal reveal-scale">
-    <header class="text-center mb-6 reveal reveal-up stagger-1">
-      <h1 class="text-3xl font-bold text-indigo-600 flex items-center justify-center gap-2">
-        <span>🎓</span> CampusShare
+<body class="min-h-screen auth-bg flex items-center justify-center p-4 sm:p-6 antialiased text-slate-800">
+  <!-- Dekoratif Arka Plan Küreleri -->
+  <div class="fixed -top-24 -left-24 w-72 h-72 bg-indigo-400/20 rounded-full blur-3xl auth-orb"></div>
+  <div class="fixed -bottom-24 -right-24 w-80 h-80 bg-violet-400/20 rounded-full blur-3xl auth-orb-delay"></div>
+
+  <main class="relative z-10 w-full max-w-md auth-glass-card rounded-3xl p-7 sm:p-9 reveal reveal-scale">
+    <header class="text-center mb-7 reveal reveal-up stagger-1">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white text-2xl shadow-lg shadow-indigo-500/30 mb-3">
+        🎓
+      </div>
+      <h1 class="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-700 via-indigo-600 to-violet-600 bg-clip-text text-transparent">
+        CampusShare
       </h1>
-      <p class="text-gray-500 text-sm mt-1">Üniversite öğrencileri için ikinci el pazarı</p>
+      <p class="text-slate-500 text-sm mt-1">Üniversite öğrencileri için güvenli ikinci el pazarı</p>
+      <span class="inline-flex items-center gap-1.5 mt-2.5 text-[11px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-100 px-3 py-1 rounded-full">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        Yalnızca .edu.tr Doğrulanmış Kampüs Ağı
+      </span>
     </header>
 
     <!-- Sekmeler -->
-    <div id="tab-container" class="flex mb-6 bg-gray-100 rounded-lg p-1 reveal reveal-up stagger-2" role="tablist">
-      <button id="tab-login" type="button" class="flex-1 py-2 rounded-md text-sm font-medium bg-white shadow text-indigo-600 transition-all duration-200">Giriş Yap</button>
-      <button id="tab-register" type="button" class="flex-1 py-2 rounded-md text-sm font-medium text-gray-500 transition-all duration-200">Kayıt Ol</button>
+    <div id="tab-container" class="flex mb-6 bg-slate-100/90 rounded-xl p-1 border border-slate-200/60 reveal reveal-up stagger-2" role="tablist">
+      <button id="tab-login" type="button" class="flex-1 py-2.5 rounded-lg text-sm font-semibold bg-white shadow-sm text-indigo-600 transition-all duration-200">Giriş Yap</button>
+      <button id="tab-register" type="button" class="flex-1 py-2.5 rounded-lg text-sm font-semibold text-slate-500 hover:text-slate-700 transition-all duration-200">Kayıt Ol</button>
     </div>
 
-    <div id="message" class="hidden mb-4 p-3 rounded-lg text-sm" role="alert"></div>
+    <div id="message" class="hidden mb-4 p-3.5 rounded-xl text-sm font-medium" role="alert"></div>
 
     <!-- 1. Giriş formu -->
     <form id="login-form" class="space-y-4" novalidate>
       <div>
-        <label for="login-email" class="block text-sm font-medium text-gray-700 mb-1">Üniversite E-postası</label>
+        <label for="login-email" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Üniversite E-postası</label>
         <input id="login-email" type="email" placeholder="ad.soyad@universite.edu.tr" required
-               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+               class="w-full px-4 py-2.5 bg-slate-50/80 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition">
       </div>
       <div>
-        <div class="flex items-center justify-between mb-1">
-          <label for="login-password" class="block text-sm font-medium text-gray-700">Şifre</label>
-          <button id="btn-show-forgot" type="button" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium hover:underline">
+        <div class="flex items-center justify-between mb-1.5">
+          <label for="login-password" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Şifre</label>
+          <button id="btn-show-forgot" type="button" class="text-xs text-indigo-600 hover:text-indigo-800 font-semibold hover:underline">
             Şifremi Unuttum?
           </button>
         </div>
         <input id="login-password" type="password" placeholder="••••••••" required
-               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+               class="w-full px-4 py-2.5 bg-slate-50/80 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition">
       </div>
-      <button type="submit" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition shadow">Giriş Yap</button>
+      <button type="submit" class="w-full py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-semibold text-sm rounded-xl shadow-md shadow-indigo-500/25 btn-modern">Giriş Yap</button>
     </form>
 
     <!-- 2. Kayıt formu -->
     <form id="register-form" class="space-y-4 hidden" novalidate>
       <div>
-        <label for="reg-name" class="block text-sm font-medium text-gray-700 mb-1">Ad Soyad</label>
+        <label for="reg-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Ad Soyad</label>
         <input id="reg-name" type="text" placeholder="Ad Soyad" required
-               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+               class="w-full px-4 py-2.5 bg-slate-50/80 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition">
       </div>
       <div>
-        <label for="reg-email" class="block text-sm font-medium text-gray-700 mb-1">Üniversite E-postası</label>
+        <label for="reg-email" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Üniversite E-postası</label>
         <input id="reg-email" type="email" placeholder="ad.soyad@universite.edu.tr" required
-               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-        <p class="text-xs text-gray-400 mt-1">Yalnızca <span class="font-semibold">.edu.tr</span> uzantılı adresler kabul edilir.</p>
+               class="w-full px-4 py-2.5 bg-slate-50/80 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition">
+        <p class="text-[11px] text-slate-400 mt-1">Yalnızca <span class="font-semibold text-indigo-600">.edu.tr</span> uzantılı adresler kabul edilir.</p>
       </div>
       <div>
-        <label for="reg-password" class="block text-sm font-medium text-gray-700 mb-1">Şifre</label>
+        <label for="reg-password" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Şifre</label>
         <input id="reg-password" type="password" placeholder="En az 8 karakter" required minlength="8"
-               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+               class="w-full px-4 py-2.5 bg-slate-50/80 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition">
       </div>
       <div>
-        <label for="reg-password2" class="block text-sm font-medium text-gray-700 mb-1">Şifre (Tekrar)</label>
+        <label for="reg-password2" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Şifre (Tekrar)</label>
         <input id="reg-password2" type="password" placeholder="Şifreyi tekrar girin" required
-               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+               class="w-full px-4 py-2.5 bg-slate-50/80 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition">
       </div>
-      <button type="submit" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition shadow">Kayıt Ol</button>
+      <button type="submit" class="w-full py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-semibold text-sm rounded-xl shadow-md shadow-indigo-500/25 btn-modern">Kayıt Ol</button>
     </form>
 
     <!-- 3. Şifremi Unuttum formu (Hafta 4) -->
     <div id="forgot-container" class="hidden space-y-4">
-      <div class="border-b border-gray-100 pb-2">
-        <h2 class="text-base font-bold text-gray-800">🔑 Şifre Sıfırlama</h2>
-        <p class="text-xs text-gray-500 mt-0.5">Üniversite e-postanıza Mailpit üzerinden doğrulama kodu gönderilecektir.</p>
+      <div class="border-b border-slate-100 pb-3">
+        <h2 class="text-base font-bold text-slate-800">🔑 Şifre Sıfırlama</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Üniversite e-postanıza Mailpit üzerinden 15 dakika geçerli doğrulama kodu gönderilecektir.</p>
       </div>
 
       <!-- Adım 1: E-posta Gönder -->
       <form id="forgot-step1-form" class="space-y-3">
         <div>
-          <label for="forgot-email" class="block text-sm font-medium text-gray-700 mb-1">Kayıtlı .edu.tr E-postası</label>
+          <label for="forgot-email" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Kayıtlı .edu.tr E-postası</label>
           <input id="forgot-email" type="email" placeholder="ad.soyad@universite.edu.tr" required
-                 class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm">
+                 class="w-full px-4 py-2.5 bg-slate-50/80 border border-slate-200 rounded-xl text-sm text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition">
         </div>
-        <button id="btn-send-code" type="submit" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-lg transition shadow">
+        <button id="btn-send-code" type="submit" class="w-full py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-semibold text-sm rounded-xl shadow-md shadow-indigo-500/25 btn-modern">
           Sıfırlama Kodu Gönder
         </button>
       </form>
 
       <!-- Adım 2: Kod ve Yeni Şifre -->
       <form id="forgot-step2-form" class="space-y-3 hidden">
-        <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-3 text-xs text-indigo-800">
-          📨 Kod gönderildi! Test e-postasını incelemek için <a href="http://localhost:8025" target="_blank" class="font-bold underline text-indigo-700">Mailpit (8025)</a> arayüzünü açabilirsiniz.
+        <div class="bg-indigo-50 border border-indigo-200/80 rounded-xl p-3 text-xs text-indigo-800">
+          📨 Kod gönderildi! Test e-postasını incelemek için <a href="http://localhost:8025" target="_blank" rel="noopener noreferrer" class="font-bold underline text-indigo-700">Mailpit (8025)</a> arayüzünü açabilirsiniz.
         </div>
         <div>
-          <label for="reset-code" class="block text-sm font-medium text-gray-700 mb-1">6 Haneli Doğrulama Kodu</label>
+          <label for="reset-code" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">6 Haneli Doğrulama Kodu</label>
           <input id="reset-code" type="text" placeholder="Örn: 123456" maxlength="6" required
-                 class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm tracking-widest text-center font-bold">
+                 class="w-full px-4 py-2.5 bg-slate-50/80 border border-slate-200 rounded-xl text-sm tracking-widest text-center font-bold focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition">
         </div>
         <div>
-          <label for="reset-new-password" class="block text-sm font-medium text-gray-700 mb-1">Yeni Şifre (En az 8 karakter)</label>
+          <label for="reset-new-password" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Yeni Şifre (En az 8 karakter)</label>
           <input id="reset-new-password" type="password" placeholder="••••••••" required minlength="8"
-                 class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm">
+                 class="w-full px-4 py-2.5 bg-slate-50/80 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition">
         </div>
-        <button id="btn-submit-reset" type="submit" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-lg transition shadow">
+        <button id="btn-submit-reset" type="submit" class="w-full py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-semibold text-sm rounded-xl shadow-md shadow-emerald-500/25 btn-modern">
           Şifremi Güncelle
         </button>
       </form>
 
-      <button id="btn-cancel-forgot" type="button" class="w-full text-center text-xs text-gray-500 hover:text-gray-800 font-medium py-1">
+      <button id="btn-cancel-forgot" type="button" class="w-full text-center text-xs text-slate-500 hover:text-indigo-700 font-semibold py-1.5 transition">
         ← Giriş Ekranına Dön
       </button>
     </div>
 
     <!-- Demo ve Sunum Bilgi Notu -->
-    <div class="mt-6 pt-4 border-t border-gray-100 text-center text-xs text-gray-500">
-      <p class="font-semibold text-gray-600 mb-1">💡 Hızlı Demo Girişi (Seed Data):</p>
-      <p>E-posta: <code class="bg-gray-100 text-indigo-600 px-1.5 py-0.5 rounded font-mono">alicaner@itu.edu.tr</code></p>
-      <p class="mt-0.5">Şifre: <code class="bg-gray-100 text-indigo-600 px-1.5 py-0.5 rounded font-mono">campus123</code></p>
+    <div class="mt-7 pt-5 border-t border-slate-200/70">
+      <div class="bg-slate-50/90 border border-slate-200/70 rounded-2xl p-3.5 text-center text-xs text-slate-500 space-y-1.5">
+        <p class="font-semibold text-slate-700">💡 Hızlı Demo Girişi (Seed Data)</p>
+        <div class="flex flex-wrap items-center justify-center gap-1.5 text-[11px]">
+          <code class="bg-white border border-slate-200 text-indigo-700 px-2 py-0.5 rounded-md font-mono">alicaner@itu.edu.tr</code>
+          <span class="text-slate-300">/</span>
+          <code class="bg-white border border-slate-200 text-indigo-700 px-2 py-0.5 rounded-md font-mono">campus123</code>
+        </div>
+        <button id="btn-fill-demo" type="button" class="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 hover:underline transition">
+          ⚡ Demo bilgilerini otomatik doldur
+        </button>
+      </div>
     </div>
   </main>
 
@@ -183,8 +202,8 @@
 
       triggerSlideTransition(login ? loginForm : registerForm, login);
 
-      const active = 'flex-1 py-2 rounded-md text-sm font-medium bg-white shadow text-indigo-600 transition-all duration-200';
-      const idle = 'flex-1 py-2 rounded-md text-sm font-medium text-gray-500 transition-all duration-200';
+      const active = 'flex-1 py-2.5 rounded-lg text-sm font-semibold bg-white shadow-sm text-indigo-600 transition-all duration-200';
+      const idle = 'flex-1 py-2.5 rounded-lg text-sm font-semibold text-slate-500 hover:text-slate-700 transition-all duration-200';
       tabLogin.className = login ? active : idle;
       tabRegister.className = login ? idle : active;
       box.className = 'hidden';
@@ -211,6 +230,17 @@
     document.getElementById('btn-cancel-forgot').addEventListener('click', () => {
       switchTab(true);
     });
+
+    // Demo bilgilerini tek tıkla doldur
+    const btnFillDemo = document.getElementById('btn-fill-demo');
+    if (btnFillDemo) {
+      btnFillDemo.addEventListener('click', () => {
+        switchTab(true);
+        document.getElementById('login-email').value = 'alicaner@itu.edu.tr';
+        document.getElementById('login-password').value = 'campus123';
+        document.getElementById('login-email').focus();
+      });
+    }
 
     // Oturum kontrolü: Kullanıcı zaten giriş yapmış ve token geçerli ise ilanlar sayfasına yönlendir
     (async function checkExistingSession() {

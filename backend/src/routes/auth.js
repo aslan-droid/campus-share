@@ -14,6 +14,25 @@ const router = express.Router();
 const EDU_TR = /^[^\s@]+@[^\s@]+\.edu\.tr$/i;
 const BCRYPT_ROUNDS = 10;
 const SESSION_HOURS = 24;
+const RESET_CODE_MINUTES = 15;
+const FORGOT_PASSWORD_GENERIC_MESSAGE =
+  'Eğer bu e-posta adresi sistemimizde kayıtlıysa, 15 dakika geçerli şifre sıfırlama kodu gönderildi.';
+
+// E-posta HTML şablonları için kaçış yardımcısı (F-04)
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+// Şifre sıfırlama kodunu veritabanında SHA-256 özetiyle saklamak için (F-04)
+function hashResetCode(code) {
+  return crypto.createHash('sha256').update(String(code).trim()).digest('hex');
+}
 
 // ──────────────────────────────────────
 // Mailpit SMTP Taşıyıcısı (Hafta 3-4)
@@ -160,41 +179,43 @@ router.post('/forgot-password', async (req, res) => {
 
     const userResult = await pool.query('SELECT id, full_name, email FROM users WHERE email = $1', [cleanEmail]);
     if (userResult.rows.length === 0) {
-      // Güvenlik gereği kullanıcının kayıtlı olup olmadığı bilgisi açık edilmez
+      // Güvenlik gereği kullanıcının kayıtlı olup olmadığı bilgisi açık edilmez (F-10)
       return res.status(200).json({
-        message: 'Eğer bu e-posta adresi kayıtlıysa, şifre sıfırlama kodu gönderildi.'
+        message: FORGOT_PASSWORD_GENERIC_MESSAGE
       });
     }
 
     const user = userResult.rows[0];
 
-    // 6 haneli güvenli sayısal doğrulama kodu üret
-    const resetCode = Math.floor(100000 + Math.random() * 900000).toString();
-    const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 saat geçerli
+    // 6 haneli kriptografik olarak güvenli sayısal doğrulama kodu üret (F-04)
+    const resetCode = crypto.randomInt(100000, 1000000).toString();
+    const resetCodeHash = hashResetCode(resetCode);
+    const expiresAt = new Date(Date.now() + RESET_CODE_MINUTES * 60 * 1000); // 15 dakika geçerli
 
-    // Eski talepleri temizle ve yenisini kaydet
+    // Eski talepleri temizle ve yenisini SHA-256 özeti olarak kaydet
     await pool.query('DELETE FROM password_resets WHERE email = $1', [cleanEmail]);
     await pool.query(
       'INSERT INTO password_resets (email, token, expires_at) VALUES ($1, $2, $3)',
-      [cleanEmail, resetCode, expiresAt]
+      [cleanEmail, resetCodeHash, expiresAt]
     );
 
     // Mailpit SMTP üzerinden e-posta gönder
+    const safeFullName = escapeHtml(user.full_name);
     try {
       await transporter.sendMail({
         from: process.env.SMTP_FROM || 'noreply@campusshare.edu.tr',
         to: cleanEmail,
         subject: '🎓 CampusShare — Şifre Sıfırlama Kodunuz',
-        text: `Merhaba ${user.full_name},\n\nCampusShare hesabınız için şifre sıfırlama talebinde bulundunuz.\n\nDoğrulama Kodunuz: ${resetCode}\n\nBu kod 1 saat süreyle geçerlidir. Eğer bu talebi siz yapmadıysanız lütfen dikkate almayınız.`,
+        text: `Merhaba ${user.full_name},\n\nCampusShare hesabınız için şifre sıfırlama talebinde bulundunuz.\n\nDoğrulama Kodunuz: ${resetCode}\n\nBu kod ${RESET_CODE_MINUTES} dakika süreyle geçerlidir. Eğer bu talebi siz yapmadıysanız lütfen dikkate almayınız.`,
         html: `
-          <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; rounded-lg: 10px;">
+          <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 10px;">
             <h2 style="color: #4f46e5; margin-top: 0;">🎓 CampusShare Şifre Sıfırlama</h2>
-            <p>Merhaba <strong>${user.full_name}</strong>,</p>
+            <p>Merhaba <strong>${safeFullName}</strong>,</p>
             <p>CampusShare hesabınız için şifre sıfırlama talebinde bulundunuz. Aşağıdaki doğrulama kodunu kullanarak yeni şifrenizi belirleyebilirsiniz:</p>
             <div style="background-color: #f3f4f6; padding: 15px; border-radius: 8px; text-align: center; margin: 20px 0;">
               <span style="font-size: 28px; font-weight: bold; letter-spacing: 6px; color: #4f46e5;">${resetCode}</span>
             </div>
-            <p style="color: #6b7280; font-size: 13px;">Bu kod 1 saat süreyle geçerlidir. Eğer bu talebi siz oluşturmadıysanız, hesabınız güvendedir ve bu e-postayı yok sayabilirsiniz.</p>
+            <p style="color: #6b7280; font-size: 13px;">Bu kod ${RESET_CODE_MINUTES} dakika süreyle geçerlidir. Eğer bu talebi siz oluşturmadıysanız, hesabınız güvendedir ve bu e-postayı yok sayabilirsiniz.</p>
           </div>
         `
       });
@@ -203,8 +224,9 @@ router.post('/forgot-password', async (req, res) => {
       // Mailpit ulaşılamasa bile kod veritabanına yazıldı
     }
 
+    // Kayıtlı ve kayıtsız e-postalar için birebir aynı yanıt döndürülür (F-10)
     return res.status(200).json({
-      message: 'Şifre sıfırlama kodu gönderildi. Mailpit arayüzünden (http://localhost:8025) gelen kutunuzu kontrol edebilirsiniz.'
+      message: FORGOT_PASSWORD_GENERIC_MESSAGE
     });
   } catch (err) {
     console.error('Şifremi unuttum hatası:', err);
@@ -229,10 +251,11 @@ router.post('/reset-password', async (req, res) => {
       return res.status(400).json({ error: 'Yeni şifre en az 8 karakter olmalıdır.' });
     }
 
-    // Kodun geçerliliğini ve süresini kontrol et
+    // Kodun SHA-256 özetini hesapla, geçerliliğini ve süresini kontrol et (F-04)
+    const codeHash = hashResetCode(code);
     const resetResult = await pool.query(
       'SELECT id, expires_at FROM password_resets WHERE email = $1 AND token = $2 AND expires_at > NOW()',
-      [cleanEmail, code.trim()]
+      [cleanEmail, codeHash]
     );
 
     if (resetResult.rows.length === 0) {
