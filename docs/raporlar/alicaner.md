@@ -132,3 +132,23 @@
 - Arda'nın 4. hafta geliştirmeleri (sayfalama, rate limiting ve `docs/api.md`) ile tam uyumlu çalışmaktadır. Demo sırasında tüm servisler (frontend, backend, db, mailpit, adminer) docker bridge ağı üzerinden izole ve eksiksiz çalışmaktadır.
 
 ---
+
+## 📅 Hafta 5 — 2026-12-22 (Güvenlik İyileştirmeleri & Modern Arayüz Güncellemesi)
+
+### ✅ Bu Hafta Yapılanlar
+- **Güvenlik Açıkları Kapatıldı (`docs/guvenlik-raporu.md` referansıyla):**
+  - **F-03 (`frontend/public/profil.html`):** İlan kartlarında `escapeHtml()` ve `getSafeImageUrl()` (`http(s)://` veya güvenli base64 görsel doğrulaması) uygulanarak Stored XSS açığı kapatıldı; silme butonu inline `onclick` yerine `addEventListener` ile güvenli bağlandı.
+  - **F-04 (`backend/src/routes/auth.js`):** 6 haneli şifre sıfırlama kodu `Math.random()` yerine kriptografik `crypto.randomInt(100000, 1000000)` ile üretildi, veritabanında SHA-256 hash olarak saklandı, geçerlilik süresi 15 dakikaya düşürüldü ve sıfırlama e-postası HTML şablonunda `escapeHtml()` uygulandı.
+  - **F-10 (`backend/src/routes/auth.js`):** `POST /api/auth/forgot-password` yanıtı kayıtlı ve kayıtsız e-posta adresleri için birebir aynı genel mesajı döndürecek şekilde sertleştirilerek kullanıcı enumerasyonu giderildi.
+- **Modern Arayüz & Tasarım Güncellemesi (`animations.css` ve 4 ön yüz sayfası):**
+  - `frontend/public/animations.css`: `Plus Jakarta Sans` tipografi katmanı, cam efektli (glassmorphic) navbar (`.nav-glass`), nokta dokulu modern hero yüzeyi (`.hero-modern`), cam efektli auth kartı ve yüzen arka plan küreleri (`.auth-glass-card`, `.auth-orb`), kart görsellerinde yumuşak hover zoom, buton mikro-etkileşimleri (`.btn-modern`) ve özel kaydırma çubuğu eklendi; `prefers-reduced-motion` desteği korundu.
+  - `frontend/public/index.html`: Modern cam efektli giriş/kayıt/şifre sıfırlama kartı, rozetler ve sunum/demo kolaylığı için tek tıkla demo doldurma düğmesi eklendi.
+  - `frontend/public/ilanlar.html`, `detay.html`, `profil.html`: Tutarlı cam efektli sticky navbar, modern hero başlıkları ve yüzey kartları (`.surface-card`) ile tüm sayfalar görsel bütünlüğe kavuşturuldu.
+
+### 🔄 Devam Eden Çalışmalar
+- Yok — tüm güvenlik bulguları ve modern arayüz güncellemeleri teslime hazır.
+
+### 🚧 Karşılaşılan Engeller
+- Yok.
+
+---

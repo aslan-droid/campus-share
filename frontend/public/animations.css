@@ -1,10 +1,140 @@
 /* ==========================================================================
-   CampusShare — Shared UI Animations & Scroll-Reveal Stylesheet
+   CampusShare — Modern UI Design System & Scroll-Reveal Animations
    Vanilla CSS only (paired with Tailwind CSS CDN)
    ========================================================================== */
 
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --cs-primary: #4f46e5;
+  --cs-primary-dark: #4338ca;
+  --cs-accent: #7c3aed;
+  --cs-surface: #f8fafc;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--cs-surface);
+  background-image:
+    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.06) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.06) 0px, transparent 50%);
+  background-attachment: fixed;
+}
+
 /* --------------------------------------------------------------------------
-   1. Scroll-Reveal Base & Directional Sliding Classes
+   1. Modern Glass Navbar & Ambient Hero Surface
+   -------------------------------------------------------------------------- */
+.nav-glass {
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.92), rgba(49, 46, 129, 0.9), rgba(67, 56, 202, 0.88));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 30px -12px rgba(30, 27, 75, 0.45);
+}
+
+.hero-modern {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(125deg, #312e81 0%, #4f46e5 48%, #7c3aed 100%);
+}
+
+.hero-modern::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.hero-modern::after {
+  content: '';
+  position: absolute;
+  top: -45%;
+  right: -10%;
+  width: 420px;
+  height: 420px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(196, 181, 253, 0.28) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-modern > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* --------------------------------------------------------------------------
+   2. Auth Page Glass Card & Ambient Floating Orbs
+   -------------------------------------------------------------------------- */
+.auth-bg {
+  position: relative;
+  overflow-x: hidden;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(139, 92, 246, 0.22) 0%, transparent 45%),
+    linear-gradient(135deg, #eef2ff 0%, #f8fafc 50%, #f5f3ff 100%);
+}
+
+.auth-glass-card {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow:
+    0 24px 48px -12px rgba(49, 46, 129, 0.14),
+    0 8px 20px -6px rgba(15, 23, 42, 0.06);
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -14px, 0) scale(1.04); }
+}
+
+.auth-orb {
+  animation: floatSlow 9s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.auth-orb-delay {
+  animation: floatSlow 11s ease-in-out infinite reverse;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   3. Modern Surface Cards & Micro-Interactions
+   -------------------------------------------------------------------------- */
+.surface-card {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow:
+    0 4px 20px -4px rgba(15, 23, 42, 0.05),
+    0 1px 3px rgba(15, 23, 42, 0.03);
+}
+
+.btn-modern {
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.btn-modern:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -6px rgba(79, 70, 229, 0.42);
+}
+
+.btn-modern:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+/* --------------------------------------------------------------------------
+   4. Scroll-Reveal Base & Directional Sliding Classes
    -------------------------------------------------------------------------- */
 .reveal {
   opacity: 0;
@@ -36,7 +166,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   2. Staggered Entrance Delays
+   5. Staggered Entrance Delays
    -------------------------------------------------------------------------- */
 .stagger-1 { transition-delay: 50ms;  animation-delay: 50ms; }
 .stagger-2 { transition-delay: 110ms; animation-delay: 110ms; }
@@ -46,7 +176,7 @@
 .stagger-6 { transition-delay: 350ms; animation-delay: 350ms; }
 
 /* --------------------------------------------------------------------------
-   3. Card Hover Lift & Subtle Glow
+   6. Card Hover Lift, Subtle Glow & Image Zoom
    -------------------------------------------------------------------------- */
 .card-hover-lift {
   transition:
@@ -63,18 +193,26 @@
     border-color 0.28s ease;
 }
 
+.card-hover-lift img {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-hover-lift:hover img {
+  transform: scale(1.045);
+}
+
 .card-hover-lift:hover,
 .reveal.card-hover-lift.is-visible:hover {
-  transform: translate3d(0, -5px, 0);
+  transform: translate3d(0, -6px, 0);
   box-shadow:
-    0 14px 28px -8px rgba(79, 70, 229, 0.16),
-    0 6px 12px -4px rgba(15, 23, 42, 0.08);
-  border-color: rgba(165, 180, 252, 0.75);
+    0 20px 36px -12px rgba(79, 70, 229, 0.2),
+    0 8px 16px -6px rgba(15, 23, 42, 0.08);
+  border-color: rgba(129, 140, 248, 0.65);
   transition-delay: 0ms;
 }
 
 /* --------------------------------------------------------------------------
-   4. Animated Gradient Background / Hero Shimmer
+   7. Animated Gradient Background / Hero Shimmer
    -------------------------------------------------------------------------- */
 @keyframes gradientShift {
   0% {
@@ -94,7 +232,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   5. Toast / Alert Slide-In & Tab / View Transitions
+   8. Toast / Alert Slide-In & Tab / View Transitions
    -------------------------------------------------------------------------- */
 @keyframes toastSlideIn {
   0% {
@@ -142,7 +280,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   6. Smooth Card Removal Transition (Profile Delete)
+   9. Smooth Card Removal Transition (Profile Delete)
    -------------------------------------------------------------------------- */
 .card-removing {
   opacity: 0 !important;
@@ -155,9 +293,34 @@
 }
 
 /* --------------------------------------------------------------------------
-   7. Accessibility — Respect Reduced Motion Preferences
+   10. Subtle Custom Scrollbar
+   -------------------------------------------------------------------------- */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c7d2fe;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #818cf8;
+}
+
+/* --------------------------------------------------------------------------
+   11. Accessibility — Respect Reduced Motion Preferences
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .reveal,
   .reveal-up,
   .reveal-left,
@@ -183,12 +346,18 @@
 
   .card-hover-lift,
   .card-hover-lift:hover,
-  .reveal.card-hover-lift.is-visible:hover {
+  .card-hover-lift img,
+  .card-hover-lift:hover img,
+  .reveal.card-hover-lift.is-visible:hover,
+  .btn-modern,
+  .btn-modern:hover {
     transform: none !important;
     transition: none !important;
   }
 
   .animate-gradient,
+  .auth-orb,
+  .auth-orb-delay,
   .toast-slide-in,
   .tab-slide-in,
   .tab-slide-in-reverse {
